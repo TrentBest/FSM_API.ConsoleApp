@@ -1,0 +1,17 @@
+{
+  "repository": "TrentBest/FSM_API.ConsoleApp",
+  "policy": "exactly-master-and-development",
+  "required_branches": [
+    "development",
+    "master"
+  ],
+  "actual_branches": [
+    "development",
+    "master"
+  ],
+  "branch_count": 2,
+  "status": "COMPLIANT",
+  "evaluated_at": "2026-11-05T04:28:44Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API.ConsoleApp/actions/runs/41968037921",
+  "triggering_commit": "e65c06becb97b9a4bbc708ca50bb346d3999793e"
+}
