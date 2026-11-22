@@ -11,7 +11,7 @@
   ],
   "branch_count": 2,
   "status": "COMPLIANT",
-  "evaluated_at": "2026-11-21T12:43:23Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API.ConsoleApp/actions/runs/44905302732",
-  "triggering_commit": "91c093cb4d1dbf54572c7be2a3641936f0f5258f"
+  "evaluated_at": "2026-11-22T12:39:05Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API.ConsoleApp/actions/runs/45023375721",
+  "triggering_commit": "eaf9db4705fd6f6981c39fab7601a5686bef5be7"
 }
