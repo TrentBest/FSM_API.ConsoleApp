@@ -1,7 +1,7 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "5ad0acf7d0e3dd126ca9f61dc270ed5c261896a7",
+  "sourceRevision": "fdf49f322f3ca3919640ac87397b2bb54ed1dc68",
   "purpose": "A terminal-first .NET host demonstration that connects operator commands and session lifetime to FSM_API state-machine behavior.",
   "ownership": {
     "owns": [
