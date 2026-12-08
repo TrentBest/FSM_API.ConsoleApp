@@ -5,19 +5,111 @@
   </a>
 </p>
 
-# ✳️ 00 FSM_API.ConsoleApp
+# FSM_API.ConsoleApp — The Console Flight Deck
+
+**A console-native host for exploring and operating finite-state behavior.**
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/sith-policy.yml)
+[![ConsoleApp CI](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml/badge.svg?branch=development)](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml)
+
+## Purpose
+
+ConsoleApp is the terminal-first host in the Workshop ecosystem. It gives an operator a direct, inspectable way to create and interact with FSM-backed behavior without requiring a graphical interface.
+
+It is intentionally a **host and demonstration**, not another FSM runtime or general workflow engine.
+
+| Responsibility | Owner |
+|---|---|
+| FSM definitions, transitions, handles, and stepping behavior | [FSM_API](https://github.com/TrentBest/FSM_API) |
+| Console startup, command input, output, session lifetime, and host composition | **FSM_API.ConsoleApp** |
+| General workflow lifecycle, sequencing, cancellation, and outcomes | [FSM_Execution](https://github.com/TrentBest/FSM_Execution) |
+| Optional graphical presentation | GUI / Renderer / Visualize, when explicitly integrated |
+
+ConsoleApp does not require GUI, Renderer, Visualize, or a hosted service to run.
+
+## Current implementation
+
+The first executable slice is a small operator-light scenario:
+
+1. Build a reusable Off / On FSM definition.
+2. Create a live instance bound to a caller-owned context.
+3. Accept activate and deactivate commands.
+4. Step the FSM and inspect its resulting state and context.
+5. Explicitly unregister the instance when the session ends.
+
+This is deliberately modest: it proves the host boundary end-to-end before expanding into richer operator workflows.
+
+### Dependency and API version boundary
+
+The application currently references the **published** TheSingularityWorkshop.FSM_API NuGet package at **1.0.13** and uses its legacy FSM_API facade.
+
+The shorter FsmApi facade under namespace FSM_API is present on the FSM_API development source branch, but the FSM_API project documentation explicitly identifies it as the development API for the next major release. ConsoleApp must not compile against that unpublished API while claiming to consume the stable 1.x package.
+
+When the newer API is actually published, dependency and source migration can be evaluated as a separate, evidence-backed change. No package is published by this repository.
+
+## Run it
+
+Requires the .NET 10 SDK.
+
+~~~bash
+dotnet restore src/ConsoleApp/ConsoleApp.csproj
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj
+~~~
+
+Interactive commands:
+
+| Command | Effect |
+|---|---|
+| activate | Request the FSM to enter On |
+| deactivate | Request the FSM to enter Off |
+| status | Inspect current state and context output |
+| help | Show command reference |
+| quit | End the session and unregister the instance |
+
+### Deterministic demonstration and verification
+
+~~~bash
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --demo
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --verify
+~~~
+
+--demo prints a deterministic transcript. --verify returns a non-zero exit code if the expected initial state, transitions, or context output are not observed. The GitHub Actions workflow builds the project and runs this verification command.
+
+The current scenario steps its FSMHandle directly. ConsoleApp therefore owns no scheduler and makes no claim about wall-clock timing or a production application loop.
+
+## Evidence and status
+
+- **Implemented in source:** the console host, operator-light FSM composition, command loop, deterministic demo, and verification mode.
+- **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
+- **Not yet implemented:** a Pages experience, a general command/plugin system, persistent sessions, and integration with FSM_Execution.
+- **Not claimed:** a production terminal platform, a benchmark, or a hosted multi-user runtime.
+
+A successful build is not a Pages deployment. A Pages artifact, deployment authorization, public route observation, and runtime exercise will be reported as separate evidence states.
+
+## Pages direction — The Console Flight Deck
+
+The intended Pages experience is a terminal instrument rather than a generic website or a fake live shell:
+
+- **Arrival:** a quiet, cinematic console boot sequence with an immediate Explore action.
+- **Mission briefing:** show what ConsoleApp owns and how it differs from FSM_API and FSM_Execution.
+- **Live proof:** replay the deterministic operator-light transcript and expose its source, package version, and verification evidence.
+- **Exploration:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries.
+- **Deep systems:** link to source, tests, workflows, and conventional documentation.
+
+Any browser-side terminal interaction will be labelled as a deterministic teaching model unless it is actually connected to a running .NET host. The Pages destination will follow the [StoryBuilder Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md), including skip/replay, keyboard access, reduced motion, and a silent path.
+
+Pages authoring and deployment are separate work. No deployment is authorized by this implementation.
 
 ## Branch policy
 
 This repository follows the two-branch Sith policy:
 
-- **`development`** is the active integration branch for current source, dependency integration, builds, tests, and documentation.
-- **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
+- **development** is the active integration branch for source, dependency integration, builds, tests, and documentation.
+- **master** is the release-aligned branch and preserves the last published/released state.
 
-Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Site deployment, where configured, follows this repository's explicit workflow and does not change the roles of the two branches.
-This README follows the Workshop's shared [Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/master/DOCUMENTATION_STANDARD.md), while keeping this repository's own purpose and implementation authoritative.
+Keep routine changes on development. Promotion to master, package publication, and external releases are separate governed actions.
+
+This README follows the Workshop [Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/master/DOCUMENTATION_STANDARD.md), while this repository's implementation remains authoritative for its own behavior.
 
 ---
 
