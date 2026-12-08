@@ -81,14 +81,15 @@ The current scenario uses the published API's processing-group update entry poin
 
 - **Implemented in source:** the console host, operator-light FSM composition, command loop, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
-- **Not yet implemented:** a Pages experience, a general command/plugin system, persistent sessions, and integration with FSM_Execution.
+- **Implemented in source:** a static Console Flight Deck Pages experience with a responsive terminal instrument, a clearly labelled browser-side teaching model, and a StoryBuilder destination declaration. It is not yet assembled as a Pages artifact, deployed, or runtime-verified.
+- **Not yet implemented:** a general command/plugin system, persistent sessions, and integration with FSM_Execution.
 - **Not claimed:** a production terminal platform, a benchmark, or a hosted multi-user runtime.
 
-A successful build is not a Pages deployment. A Pages artifact, deployment authorization, public route observation, and runtime exercise will be reported as separate evidence states.
+The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build is not a Pages artifact or deployment. Artifact assembly, inspection, deployment authorization, public route observation, and runtime exercise remain separate evidence states.
 
 ## Pages direction — The Console Flight Deck
 
-The intended Pages experience is a terminal instrument rather than a generic website or a fake live shell:
+The Pages experience is authored as a terminal instrument rather than a generic website or a fake live shell:
 
 - **Arrival:** a quiet, cinematic console boot sequence with an immediate Explore action.
 - **Mission briefing:** show what ConsoleApp owns and how it differs from FSM_API and FSM_Execution.
