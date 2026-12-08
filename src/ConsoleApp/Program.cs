@@ -64,7 +64,8 @@ internal static class Program
                 if (command.Equals("activate", StringComparison.OrdinalIgnoreCase))
                 {
                     machine.Context.RequestedOn = true;
-                    FSM_API.Interaction.Update(ProcessingGroup);
+                    FSM_API.Interaction.Update(ProcessingGroup); // Evaluate and select the transition.
+                    FSM_API.Interaction.Update(ProcessingGroup); // Enter the destination state and run OnEnter.
                     PrintStatus(machine);
                     continue;
                 }
@@ -72,7 +73,8 @@ internal static class Program
                 if (command.Equals("deactivate", StringComparison.OrdinalIgnoreCase))
                 {
                     machine.Context.RequestedOn = false;
-                    FSM_API.Interaction.Update(ProcessingGroup);
+                    FSM_API.Interaction.Update(ProcessingGroup); // Evaluate and select the transition.
+                    FSM_API.Interaction.Update(ProcessingGroup); // Enter the destination state and run OnEnter.
                     PrintStatus(machine);
                     continue;
                 }
@@ -97,10 +99,12 @@ internal static class Program
 
             machine.Context.RequestedOn = true;
             FSM_API.Interaction.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             if (machine.Handle.CurrentState != "On" || !machine.Context.IsOn)
                 throw new InvalidOperationException("Activation transition did not reach On.");
 
             machine.Context.RequestedOn = false;
+            FSM_API.Interaction.Update(ProcessingGroup);
             FSM_API.Interaction.Update(ProcessingGroup);
             if (machine.Handle.CurrentState != "Off" || machine.Context.IsOn)
                 throw new InvalidOperationException("Deactivation transition did not return to Off.");
@@ -133,8 +137,10 @@ internal static class Program
             Console.WriteLine($"01  CREATED  {machine.Handle.CurrentState}");
             machine.Context.RequestedOn = true;
             FSM_API.Interaction.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             Console.WriteLine($"02  COMMAND  activate  -> {machine.Handle.CurrentState}");
             machine.Context.RequestedOn = false;
+            FSM_API.Interaction.Update(ProcessingGroup);
             FSM_API.Interaction.Update(ProcessingGroup);
             Console.WriteLine($"03  COMMAND  deactivate -> {machine.Handle.CurrentState}");
         }
