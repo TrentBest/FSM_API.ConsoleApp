@@ -171,6 +171,10 @@ internal static class Program
             .BuildDefinition();
 
         var handle = FSM_API.Create.CreateInstance(DefinitionName, context, ProcessingGroup);
+
+        // The first step enters the initial state and runs its OnEnter action.
+        // Subsequent host steps evaluate the operator transition conditions.
+        handle.Update(ProcessingGroup);
         return (handle, context);
     }
 
