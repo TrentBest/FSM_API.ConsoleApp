@@ -75,7 +75,7 @@ dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --verify
 
 --demo prints a deterministic transcript. --verify returns a non-zero exit code if the expected initial state, transitions, or context output are not observed. The GitHub Actions workflow builds the project and runs this verification command.
 
-The current scenario uses the published API's processing-group update entry point. ConsoleApp owns the operator session and chooses when to tick its group; it does not create a background scheduler or make claims about wall-clock timing.
+The current scenario uses the published API's processing-group update entry point. For each operator command, the host ticks the group once to evaluate/select the transition and again to enter the destination state and run its `OnEnter` action. This reflects the published 1.0.13 lifecycle: transition selection marks the destination as not yet entered, and the next processing-group tick runs that entry action. ConsoleApp owns the operator session and chooses when to tick its group; it does not create a background scheduler or make claims about wall-clock timing.
 
 ## Evidence and status
 
