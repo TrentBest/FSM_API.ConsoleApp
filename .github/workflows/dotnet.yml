@@ -32,5 +32,12 @@ jobs:
       - name: Build
         run: dotnet build src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-restore
 
+      - name: Validate Pages experience source
+        run: |
+          node --check site/flight-deck.js
+          python3 -m json.tool site/destination.json > /dev/null
+          test -s site/index.html
+          test -s site/flight-deck.css
+
       - name: Run deterministic FSM_API host verification
         run: dotnet run --project src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-build -- --verify
