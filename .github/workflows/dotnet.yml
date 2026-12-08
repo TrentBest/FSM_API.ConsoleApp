@@ -1,0 +1,36 @@
+name: ConsoleApp CI
+
+on:
+  push:
+    branches: [development, master]
+  pull_request:
+    branches: [development, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: consoleapp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore src/ConsoleApp/ConsoleApp.csproj
+
+      - name: Build
+        run: dotnet build src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-restore
+
+      - name: Run deterministic FSM_API host verification
+        run: dotnet run --project src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-build -- --verify
