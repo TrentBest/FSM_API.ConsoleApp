@@ -64,7 +64,7 @@ internal static class Program
                 if (command.Equals("activate", StringComparison.OrdinalIgnoreCase))
                 {
                     machine.Context.RequestedOn = true;
-                    machine.Handle.Update(ProcessingGroup);
+                    FSM_API.Interaction.Update(ProcessingGroup);
                     PrintStatus(machine);
                     continue;
                 }
@@ -72,7 +72,7 @@ internal static class Program
                 if (command.Equals("deactivate", StringComparison.OrdinalIgnoreCase))
                 {
                     machine.Context.RequestedOn = false;
-                    machine.Handle.Update(ProcessingGroup);
+                    FSM_API.Interaction.Update(ProcessingGroup);
                     PrintStatus(machine);
                     continue;
                 }
@@ -96,12 +96,12 @@ internal static class Program
                 throw new InvalidOperationException("Initial state should be Off.");
 
             machine.Context.RequestedOn = true;
-            machine.Handle.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             if (machine.Handle.CurrentState != "On" || !machine.Context.IsOn)
                 throw new InvalidOperationException("Activation transition did not reach On.");
 
             machine.Context.RequestedOn = false;
-            machine.Handle.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             if (machine.Handle.CurrentState != "Off" || machine.Context.IsOn)
                 throw new InvalidOperationException("Deactivation transition did not return to Off.");
 
@@ -132,10 +132,10 @@ internal static class Program
             Console.WriteLine("DEMO // OPERATOR LIGHT");
             Console.WriteLine($"01  CREATED  {machine.Handle.CurrentState}");
             machine.Context.RequestedOn = true;
-            machine.Handle.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             Console.WriteLine($"02  COMMAND  activate  -> {machine.Handle.CurrentState}");
             machine.Context.RequestedOn = false;
-            machine.Handle.Update(ProcessingGroup);
+            FSM_API.Interaction.Update(ProcessingGroup);
             Console.WriteLine($"03  COMMAND  deactivate -> {machine.Handle.CurrentState}");
         }
         finally
@@ -172,9 +172,9 @@ internal static class Program
 
         var handle = FSM_API.Create.CreateInstance(DefinitionName, context, ProcessingGroup);
 
-        // The first step enters the initial state and runs its OnEnter action.
-        // Subsequent host steps evaluate the operator transition conditions.
-        handle.Update(ProcessingGroup);
+        // The processing-group update is the published API's canonical host tick.
+        // It enters the initial state, runs OnEnter, updates the state, and evaluates transitions.
+        FSM_API.Interaction.Update(ProcessingGroup);
         return (handle, context);
     }
 
