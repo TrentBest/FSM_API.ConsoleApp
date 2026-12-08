@@ -1,0 +1,105 @@
+{
+  "destinationId": "fsm-api-consoleapp-flight-deck",
+  "repository": "TrentBest/FSM_API.ConsoleApp",
+  "sourceRevision": "5ad0acf7d0e3dd126ca9f61dc270ed5c261896a7",
+  "purpose": "A terminal-first .NET host demonstration that connects operator commands and session lifetime to FSM_API state-machine behavior.",
+  "ownership": {
+    "owns": [
+      "console startup and shutdown",
+      "operator command input and output",
+      "host composition",
+      "processing-group tick decisions",
+      "operator-facing examples"
+    ],
+    "doesNotOwn": [
+      "FSM definition and transition runtime",
+      "general workflow orchestration and lifecycle",
+      "graphical rendering or visualization backends"
+    ]
+  },
+  "beats": [
+    {
+      "id": "arrival",
+      "title": "Arrival at the flight deck",
+      "classification": "fictional framing",
+      "description": "A restrained terminal systems boot introduces the ConsoleApp destination."
+    },
+    {
+      "id": "purpose",
+      "title": "Mission briefing",
+      "classification": "implemented",
+      "description": "Explains the host boundary and distinguishes ConsoleApp, FSM_API, and FSM_Execution."
+    },
+    {
+      "id": "proof",
+      "title": "Operator-light demonstration",
+      "classification": "implemented",
+      "description": "The .NET host defines Off and On states, accepts activate/deactivate commands, ticks its processing group, and releases the instance."
+    },
+    {
+      "id": "exploration",
+      "title": "Interactive teaching terminal",
+      "classification": "illustrative",
+      "description": "A deterministic browser-side model demonstrates activate, deactivate, status, reset, clear, and quit; it is not connected to a live .NET process."
+    },
+    {
+      "id": "handoff",
+      "title": "Source and evidence",
+      "classification": "implemented",
+      "description": "Links visitors to source, package reference, workflow, and documentation."
+    }
+  ],
+  "proof": [
+    {
+      "claim": "The console host composes an FSM_API 1.0.13 operator-light scenario.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+    },
+    {
+      "claim": "The host build and deterministic runtime verification.",
+      "classification": "verified only when the exact-revision workflow succeeds",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml"
+    },
+    {
+      "claim": "The in-browser command terminal is a teaching illustration.",
+      "classification": "illustrative",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
+    }
+  ],
+  "interactionMode": "terminal/cockpit",
+  "controls": [
+    "Explore button scrolls to the mission briefing",
+    "Type help, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal",
+    "Keyboard-accessible links, buttons, and command input"
+  ],
+  "audio": {
+    "enabled": false,
+    "notes": "Silent experience; no audio assets or playback."
+  },
+  "accessibility": {
+    "skipLink": true,
+    "reducedMotion": true,
+    "captions": "Not applicable; no speech or audio.",
+    "mute": "Not applicable; no audio.",
+    "keyboard": true,
+    "pause": "No continuous audio or forced motion; all controls remain user initiated."
+  },
+  "handoffs": [
+    {
+      "destination": "https://github.com/TrentBest/FSM_API.ConsoleApp",
+      "purpose": "Repository source and issue tracking"
+    },
+    {
+      "destination": "https://github.com/TrentBest/FSM_API",
+      "purpose": "FSM runtime and API ownership"
+    },
+    {
+      "destination": "https://github.com/TrentBest/FSM_Execution",
+      "purpose": "General workflow lifecycle ownership"
+    },
+    {
+      "destination": "https://github.com/TrentBest/StoryBuilder",
+      "purpose": "Workshop narrative and atlas coordination"
+    }
+  ]
+}
