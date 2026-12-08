@@ -157,12 +157,12 @@ internal static class Program
             {
                 if (state is OperatorContext operatorContext)
                     operatorContext.IsOn = false;
-            })
+            }, onUpdate: null, onExit: null)
             .State("On", onEnter: state =>
             {
                 if (state is OperatorContext operatorContext)
                     operatorContext.IsOn = true;
-            })
+            }, onUpdate: null, onExit: null)
             .WithInitialState("Off")
             .Transition("Off", "On", state =>
                 state is OperatorContext operatorContext && operatorContext.RequestedOn)
