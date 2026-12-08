@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111b">
+  <meta name="description" content="Explore the Console Flight Deck: a terminal-native host demonstration for FSM_API.">
+  <title>Console Flight Deck — The Singularity Workshop</title>
+  <link rel="stylesheet" href="flight-deck.css">
+  <script src="flight-deck.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#flight-deck">Skip to the flight deck</a>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="https://github.com/TrentBest/FSM_API.ConsoleApp" aria-label="ConsoleApp repository">
+      <span class="brand-mark">⌘</span><span>THE SINGULARITY WORKSHOP</span>
+    </a>
+    <div class="topbar-right"><span class="live-dot"></span><span>CONSOLE SYSTEMS / 01</span><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">SOURCE ↗</a></div>
+  </header>
+
+  <main id="flight-deck">
+    <section class="arrival" id="arrival" aria-labelledby="arrival-title">
+      <div class="arrival-copy">
+        <p class="eyebrow"><span>FIELD TERMINAL</span><span>HOST ENVIRONMENT // CONSOLE</span></p>
+        <p class="overline">THE WORKSHOP PRESENTS</p>
+        <h1 id="arrival-title">CONSOLE<br><em>FLIGHT DECK</em></h1>
+        <p class="lead">A direct line between an operator, an application, and the finite-state behavior that connects them.</p>
+        <div class="arrival-actions"><button class="primary" id="explore">INITIALIZE FLIGHT DECK <span>↗</span></button><a class="text-link" href="#mission">READ THE MISSION ↓</a></div>
+        <p class="micro">NO ENGINE. NO WEB FRAMEWORK. JUST THE TERMINAL AS THE INTERFACE.</p>
+      </div>
+      <div class="instrument" aria-label="Decorative flight deck instrumentation">
+        <div class="instrument-ring ring-a"></div><div class="instrument-ring ring-b"></div><div class="instrument-ring ring-c"></div>
+        <div class="instrument-crosshair"></div><div class="instrument-core"><span>FSM</span><strong>01</strong><small>HOST / READY</small></div>
+        <div class="readout readout-top">PROCESS GROUP <b>CONSOLEAPP</b></div>
+        <div class="readout readout-bottom">PACKAGE <b>1.0.13</b></div>
+        <div class="scanline"></div>
+      </div>
+      <div class="arrival-footer"><span>01 / ARRIVAL</span><span>STATIC EXPERIENCE · BROWSER-SIDE MODEL</span></div>
+    </section>
+
+    <section class="mission section" id="mission">
+      <div class="section-index">02 / MISSION BRIEFING</div>
+      <div class="mission-grid">
+        <div><p class="eyebrow">THE RESPONSIBILITY</p><h2>One host.<br><em>Clear boundaries.</em></h2></div>
+        <div class="mission-copy"><p>ConsoleApp is the terminal-first host: it owns operator input, output, session lifetime, and the moment a processing group is ticked.</p><p>It does not replace the state machine. It gives an application a practical place to connect one.</p></div>
+      </div>
+      <div class="ownership">
+        <article><span class="node">01</span><h3>CONSOLEAPP</h3><p>Input · output · host composition · session lifetime</p><small>THIS DESTINATION</small></article>
+        <article><span class="node">02</span><h3>FSM_API</h3><p>Definitions · transitions · contexts · runtime handles</p><small>STATE MACHINE ENGINE</small></article>
+        <article><span class="node">03</span><h3>FSM_EXECUTION</h3><p>General workflow lifecycle · sequencing · outcomes</p><small>SEPARATE DOMAIN</small></article>
+      </div>
+    </section>
+
+    <section class="console-section section" id="console">
+      <div class="section-index">03 / OPERATOR STATION</div>
+      <div class="console-heading"><div><p class="eyebrow">INTERACTIVE TEACHING MODEL</p><h2>Take the <em>controls.</em></h2></div><p>This terminal runs a deterministic browser-side illustration of the Off / On example. It is not connected to a live .NET process.</p></div>
+      <div class="terminal-shell">
+        <div class="terminal-bar"><div class="traffic"><i></i><i></i><i></i></div><span>OPERATOR CONSOLE / SIMULATION MODE</span><span class="terminal-status"><b></b> LOCAL</span></div>
+        <div class="terminal-body">
+          <div class="terminal-output" id="output" role="log" aria-live="polite" aria-relevant="additions text">
+            <p class="muted">THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK</p>
+            <p>Browser teaching model initialized.</p>
+            <p>Type <b>help</b> to inspect the available commands.</p>
+            <p class="muted">────────────────────────────────────────────</p>
+          </div>
+          <form id="command-form" class="command-line" autocomplete="off">
+            <label for="command-input"><span>operator</span><b>›</b></label>
+            <input id="command-input" name="command" type="text" spellcheck="false" placeholder="enter a command…" aria-label="Enter a simulated terminal command">
+            <button type="submit">EXECUTE</button>
+          </form>
+        </div>
+      </div>
+      <div class="state-panel">
+        <div><span class="panel-label">CURRENT STATE</span><strong id="state-value">OFF</strong></div>
+        <div><span class="panel-label">OUTPUT CONTEXT</span><strong id="output-value">DE-ENERGIZED</strong></div>
+        <div><span class="panel-label">INSTANCE</span><strong id="instance-value">REGISTERED</strong></div>
+        <div><span class="panel-label">TICK SOURCE</span><strong>OPERATOR GROUP</strong></div>
+      </div>
+      <div class="command-hints"><span>TRY IT</span><button data-command="activate">activate</button><button data-command="status">status</button><button data-command="deactivate">deactivate</button><button data-command="help">help</button></div>
+      <p class="disclaimer"><span>ILLUSTRATIVE</span> The browser model demonstrates the teaching scenario only. The executable .NET host and its verification are linked below; this page does not execute or impersonate them.</p>
+    </section>
+
+    <section class="proof section" id="proof">
+      <div class="section-index">04 / SOURCE & EVIDENCE</div>
+      <div class="proof-grid">
+        <div><p class="eyebrow">REAL CODE. TRACEABLE CLAIMS.</p><h2>Beyond the <em>display.</em></h2><p class="proof-copy">The actual host is a .NET 10 console application consuming the published FSM_API 1.0.13 package. Explore the implementation and inspect the exact workflow evidence before treating behavior as verified.</p></div>
+        <div class="evidence-list">
+          <a href="https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"><span>01</span><div><b>HOST IMPLEMENTATION</b><small>Program.cs · operator session and FSM composition</small></div><strong>↗</strong></a>
+          <a href="https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/ConsoleApp.csproj"><span>02</span><div><b>PACKAGE CONTRACT</b><small>.NET 10 · published FSM_API 1.0.13</small></div><strong>↗</strong></a>
+          <a href="https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml"><span>03</span><div><b>BUILD & VERIFICATION</b><small>GitHub Actions · inspect the latest exact revision</small></div><strong>↗</strong></a>
+          <a href="https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/README.md"><span>04</span><div><b>OPERATOR DOCUMENTATION</b><small>Commands · architecture · boundaries · run instructions</small></div><strong>↗</strong></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div><span class="footer-mark">⌘</span><b>THE SINGULARITY WORKSHOP</b></div><p>Make the invisible state visible.</p><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">RETURN TO SOURCE ↗</a></footer>
+  <button class="back-top" id="back-top" aria-label="Back to top">↑</button>
+</body>
+</html>
