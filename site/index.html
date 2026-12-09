@@ -97,6 +97,33 @@
       <p class="disclaimer"><span>ILLUSTRATIVE</span> The browser model demonstrates the teaching scenario only. The executable .NET host and its verification are linked below; this page does not execute or impersonate them.</p>
     </section>
 
+    <section class="builder section" id="build">
+      <div class="section-index">04 / CREATE SOMETHING</div>
+      <div class="builder-heading">
+        <div><p class="eyebrow">YOUR TURN AT THE CONTROLS</p><h2>Build an <em>executor.</em></h2></div>
+        <p>Start with the same small contract this host uses. Shape a name and purpose, generate a C# starter, then add its registration to the catalog in your own fork.</p>
+      </div>
+      <div class="builder-grid">
+        <form class="builder-controls" id="executor-builder">
+          <label for="builder-id">EXECUTOR ID <span>stable catalog key</span></label>
+          <input id="builder-id" name="executorId" value="my-executor" maxlength="48" autocomplete="off">
+          <label for="builder-class">CLASS NAME <span>C# type identifier</span></label>
+          <input id="builder-class" name="className" value="MyExecutor" maxlength="48" autocomplete="off">
+          <label for="builder-description">PURPOSE <span>one-line description</span></label>
+          <textarea id="builder-description" name="description" rows="3" maxlength="120">A domain-specific executor for my application.</textarea>
+          <button class="primary" type="submit">GENERATE STARTER <span>↗</span></button>
+          <p class="builder-note">This creates a source scaffold for the current in-repository contract. It does not install a plugin or execute generated code in the browser.</p>
+        </form>
+        <div class="builder-output">
+          <div class="builder-code-head"><span>01 / EXECUTOR CLASS</span><button id="copy-scaffold" type="button">COPY C# ↗</button></div>
+          <pre><code id="executor-code"></code></pre>
+          <div class="builder-code-head"><span>02 / CATALOG REGISTRATION</span><button id="copy-registration" type="button">COPY REGISTRATION ↗</button></div>
+          <pre><code id="registration-code"></code></pre>
+          <p class="builder-status" id="builder-status" role="status" aria-live="polite">Edit the fields to shape your executor starter.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="proof section" id="proof">
       <div class="section-index">04 / SOURCE & EVIDENCE</div>
       <div class="proof-grid">
