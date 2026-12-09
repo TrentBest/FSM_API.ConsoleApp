@@ -115,7 +115,7 @@ The Pages source lives in `site/`. The browser terminal is illustrative and does
 
 The Pages experience is authored as a terminal instrument rather than a generic website or a fake live shell:
 
-- **Arrival:** a restrained, cinematic console boot sequence with an immediate Explore action.
+- **Arrival:** a five-beat, silent console boot sequence with immediate Skip / Explore, pause/resume, replay, Escape-to-exit, and a reduced-motion continuation path.
 - **Mission briefing:** show the configurable host/executor boundary and distinguish ConsoleApp, FSM_API, and FSM_Execution.
 - **Live proof:** replay the deterministic operator-light transcript and expose its source, package version, and verification evidence.
 - **Exploration:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries.
