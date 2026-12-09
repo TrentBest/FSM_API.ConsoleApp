@@ -172,5 +172,93 @@
   const backTop = document.getElementById('back-top');
   window.addEventListener('scroll', () => backTop.classList.toggle('visible', window.scrollY > 500), {passive:true});
   backTop.addEventListener('click', () => window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+  const builderForm = document.getElementById('executor-builder');
+  if (builderForm) {
+    const builderId = document.getElementById('builder-id');
+    const builderClass = document.getElementById('builder-class');
+    const builderDescription = document.getElementById('builder-description');
+    const executorCode = document.getElementById('executor-code');
+    const registrationCode = document.getElementById('registration-code');
+    const builderStatus = document.getElementById('builder-status');
+
+    function normalizedExecutorId(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'custom-executor';
+    }
+    function normalizedClassName(value) {
+      const words = value.match(/[A-Za-z0-9]+/g) || [];
+      let name = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
+      if (!name) name = 'CustomExecutor';
+      if (/^\d/.test(name)) name = 'Executor' + name;
+      return name.slice(0, 48);
+    }
+    function generateExecutor() {
+      const id = normalizedExecutorId(builderId.value);
+      const className = normalizedClassName(builderClass.value);
+      const description = (builderDescription.value || '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'A domain-specific console executor.';
+      builderId.value = id;
+      builderClass.value = className;
+      const code = [
+        'internal sealed class ' + className + ' : IConsoleExecutor',
+        '{',
+        '    public string Name => ' + JSON.stringify(className) + ';',
+        '    public string CurrentState => "Ready";',
+        '',
+        '    public void Start(TextWriter output)',
+        '        => output.WriteLine(' + JSON.stringify(className + ' ready.') + ');',
+        '',
+        '    public void WriteHelp(TextWriter output)',
+        '    {',
+        '        output.WriteLine("COMMANDS");',
+        '        output.WriteLine("  status    Inspect this executor");',
+        '    }',
+        '',
+        '    public CommandResult Execute(string command, TextWriter output)',
+        '    {',
+        '        if (string.Equals(command, "status", StringComparison.OrdinalIgnoreCase))',
+        '        {',
+        '            output.WriteLine("STATE Ready");',
+        '            return CommandResult.Continue;',
+        '        }',
+        '',
+        '        return CommandResult.Unknown;',
+        '    }',
+        '',
+        '    public void Dispose() { }',
+        '}'
+      ].join('\n');
+      const registration = [
+        '[' + JSON.stringify(id) + '] = new(',
+        '    ' + JSON.stringify(id) + ',',
+        '    ' + JSON.stringify(description) + ',',
+        '    _ => new ' + className + '())'
+      ].join('\n');
+      executorCode.textContent = code;
+      registrationCode.textContent = registration;
+      builderStatus.textContent = 'Starter generated. Add the class and registration to your fork, then implement your domain commands and resource cleanup.';
+      return { code, registration };
+    }
+    async function copyGenerated(element, label) {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText)
+          throw new Error('Clipboard access is unavailable in this browser context.');
+        await navigator.clipboard.writeText(element.textContent);
+        builderStatus.textContent = label + ' copied. Paste it into your repository and adapt the domain behavior.';
+      } catch (error) {
+        builderStatus.textContent = error.message + ' Select the code block and copy it manually.';
+      }
+    }
+    builderForm.addEventListener('submit', event => {
+      event.preventDefault();
+      generateExecutor();
+    });
+    [builderId, builderClass, builderDescription].forEach(field =>
+      field.addEventListener('input', generateExecutor));
+    document.getElementById('copy-scaffold').addEventListener('click', () =>
+      copyGenerated(executorCode, 'Executor scaffold'));
+    document.getElementById('copy-registration').addEventListener('click', () =>
+      copyGenerated(registrationCode, 'Catalog registration'));
+    generateExecutor();
+  }
+
   status();
 })();
