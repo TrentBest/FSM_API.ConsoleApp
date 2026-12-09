@@ -16,7 +16,7 @@
 
 ConsoleApp is the Workshop's console-native execution host. It provides a reusable terminal boundary for configuring, starting, interacting with, and disposing domain-specific executors. A console application should be a dependable workhorse: configurable at launch, testable without owning the process-wide terminal, and able to host different executors without absorbing their domain logic.
 
-The current implementation establishes that boundary with an operator-light executor. It is a foundation, not yet a general-purpose task runner or plugin platform.
+The current implementation establishes that boundary with a small executor catalog and an operator-light registration. The host can select a registered executor by stable ID; the catalog is an in-process extension seam, not yet an external plugin platform or general-purpose task runner.
 
 | Responsibility | Owner |
 |---|---|
@@ -32,10 +32,11 @@ The host accepts injected `TextReader` and `TextWriter` streams. It does not req
 
 - **ConsoleHost** owns the terminal session boundary: banner, prompt, input loop, command dispatch, error reporting, and executor disposal.
 - **IConsoleExecutor** defines the small host/executor contract: name, initial state, startup, help, command execution, and disposal.
-- **OperatorLightExecutor** is the current concrete executor. It composes an Off / On FSM through the published FSM_API package and implements activate, deactivate, and status.
-- **ConsoleHostOptions** configures the processing group, FSM definition name, prompt, and banner behavior.
+- **ConsoleExecutorCatalog** registers executor IDs, descriptions, and construction functions. It rejects unknown IDs and can list the available registrations.
+- **OperatorLightExecutor** is the currently registered concrete executor. It composes an Off / On FSM through the published FSM_API package and implements activate, deactivate, and status.
+- **ConsoleHostOptions** configures executor ID, processing group, FSM definition name, prompt, and banner behavior.
 
-This separation is intentional. New executors should implement their own domain commands and resource lifecycle; the host should remain domain-neutral. A future registry, configuration-file format, process supervision, scheduling, persistence, and FSM_Execution integration are not claimed as implemented.
+This separation is intentional. New executors should implement their own domain commands and resource lifecycle; the host should remain domain-neutral. Registrations are currently compiled into the application. External plugin loading, configuration files, process supervision, scheduling, persistence, and FSM_Execution integration are not claimed as implemented.
 
 ## Dependency and API version boundary
 
@@ -58,6 +59,7 @@ dotnet run --project src/ConsoleApp/ConsoleApp.csproj
 
 ~~~bash
 dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- \
+  --executor operator-light \
   --processing-group ConsoleOperator \
   --definition-name Workshop.OperatorLight \
   --prompt "flight-deck> " \
@@ -66,6 +68,8 @@ dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- \
 
 | Option | Purpose | Default |
 |---|---|---|
+| `--executor <id>` | Select a registered executor | `operator-light` |
+| `--list-executors` | List registered executor IDs and descriptions | — |
 | `--processing-group <name>` | FSM_API processing group stepped by the executor | `ConsoleApp` |
 | `--definition-name <name>` | FSM definition composed by the executor | `ConsoleApp.OperatorLight` |
 | `--prompt <text>` | Terminal prompt rendered by the host | `operator> ` |
@@ -90,17 +94,19 @@ dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --help
 ~~~
 
 - `--demo` runs a deterministic operator-light session.
-- `--verify` checks executor initialization and transitions, then exercises the actual host loop with injected streams. It covers unknown input, status, explicit quit, and EOF cleanup.
+- `--executor operator-light` selects the registered FSM-backed executor.
+- `--list-executors` lists registered IDs and their descriptions.
+- `--verify` checks catalog listing and fail-closed unknown-ID selection, executor initialization and transitions, then exercises the actual host loop with injected streams. It covers unknown input, status, explicit quit, and EOF cleanup.
 - `--help` lists the host's configuration surface.
 
 The current executor uses the published API's processing-group update entry point. For each operator command, it ticks the group once to evaluate/select the transition and again to enter the destination state and run its `OnEnter` action. This reflects the published 1.0.13 lifecycle: transition selection marks the destination as not yet entered, and the next processing-group tick runs that entry action. The host does not create a background scheduler or make claims about wall-clock timing.
 
 ## Evidence and status
 
-- **Implemented in source:** configurable host options, injected terminal streams, host/executor contract, operator-light executor, deterministic demo, and verification mode.
+- **Implemented in source:** configurable host options, injected terminal streams, a registered executor catalog with fail-closed ID selection, the operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
 - **Implemented in source:** a static Console Flight Deck Pages experience with a responsive terminal instrument, a clearly labelled browser-side teaching model, and a StoryBuilder destination declaration. It is not yet assembled as a Pages artifact, deployed, or runtime-verified.
-- **Not yet implemented:** executor discovery/registration, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
+- **Not yet implemented:** external executor discovery/loading, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
 - **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
 
 The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build is not a Pages artifact or deployment. Artifact assembly, inspection, deployment authorization, public route observation, and runtime exercise remain separate evidence states.
