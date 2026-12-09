@@ -37,6 +37,8 @@
     cinematic.hidden = true;
     mainContent.inert = false;
     pageFooter.inert = false;
+    document.querySelector('.topbar').inert = false;
+    document.querySelector('.skip-link').inert = false;
     document.getElementById('explore').focus({ preventScroll: true });
   }
   function advanceOpening() {
@@ -56,6 +58,8 @@
     cinematic.hidden = false;
     mainContent.inert = true;
     pageFooter.inert = true;
+    document.querySelector('.topbar').inert = true;
+    document.querySelector('.skip-link').inert = true;
     renderOpeningBeat();
     skipOpening.focus({ preventScroll: true });
     if (!reducedMotion.matches)
@@ -78,7 +82,13 @@
   pauseOpening.addEventListener('click', toggleOpeningPause);
   replayOpening.addEventListener('click', startOpening);
   document.addEventListener('keydown', event => {
-    if (!cinematic.hidden && event.key === 'Escape') closeOpening();
+    if (cinematic.hidden) return;
+    if (event.key === 'Escape') { closeOpening(); return; }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      (document.activeElement === skipOpening ? pauseOpening : skipOpening)
+        .focus({ preventScroll: true });
+    }
   });
   startOpening();
 
