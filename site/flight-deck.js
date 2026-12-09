@@ -1,4 +1,87 @@
 (() => {
+  const cinematic = document.getElementById('cinematic');
+  const cinematicKicker = document.getElementById('cinematic-kicker');
+  const cinematicTitle = document.getElementById('cinematic-title');
+  const cinematicCopy = document.getElementById('cinematic-copy');
+  const cinematicProgress = document.getElementById('cinematic-progress');
+  const progressTrack = cinematic.querySelector('[role="progressbar"]');
+  const skipOpening = document.getElementById('cinematic-skip');
+  const pauseOpening = document.getElementById('cinematic-pause');
+  const replayOpening = document.getElementById('replay-opening');
+  const mainContent = document.getElementById('flight-deck');
+  const pageFooter = document.querySelector('footer');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const openingBeats = [
+    { kicker:'01 / ARRIVAL', title:'A place for<br><em>the work to happen.</em>', copy:'A dependable console host gives every executor a place to begin, operate, and finish cleanly.' },
+    { kicker:'02 / PURPOSE', title:'The host owns<br><em>the session.</em>', copy:'Streams, prompts, command dispatch, and orderly disposal belong to the host—not to every domain implementation.' },
+    { kicker:'03 / COMPOSITION', title:'Choose the<br><em>executor.</em>', copy:'A registered executor brings its own commands and domain behavior. The host stays useful, stable, and replaceable.' },
+    { kicker:'04 / PROOF', title:'A real state<br><em>machine underneath.</em>', copy:'The operator-light example uses the published FSM_API 1.0.13 contract: Off, On, transition, enter, and release.' },
+    { kicker:'05 / HANDOFF', title:'Your station<br><em>is ready.</em>', copy:'Explore the catalog, run the browser teaching model, inspect the source, and build an executor of your own.' }
+  ];
+  let openingIndex = 0;
+  let openingTimer = null;
+  let openingPaused = false;
+
+  function renderOpeningBeat() {
+    const beat = openingBeats[openingIndex];
+    cinematicKicker.textContent = beat.kicker;
+    cinematicTitle.innerHTML = beat.title;
+    cinematicCopy.textContent = beat.copy;
+    cinematicProgress.style.width = ((openingIndex + 1) / openingBeats.length * 100) + '%';
+    progressTrack.setAttribute('aria-valuenow', String(openingIndex + 1));
+  }
+  function closeOpening() {
+    if (openingTimer) clearInterval(openingTimer);
+    openingTimer = null;
+    openingPaused = false;
+    cinematic.hidden = true;
+    mainContent.inert = false;
+    pageFooter.inert = false;
+    document.getElementById('explore').focus({ preventScroll: true });
+  }
+  function advanceOpening() {
+    if (openingIndex < openingBeats.length - 1) {
+      openingIndex += 1;
+      renderOpeningBeat();
+    } else {
+      closeOpening();
+    }
+  }
+  function startOpening() {
+    if (openingTimer) clearInterval(openingTimer);
+    openingTimer = null;
+    openingIndex = 0;
+    openingPaused = false;
+    pauseOpening.textContent = reducedMotion.matches ? 'CONTINUE TO FLIGHT DECK' : 'PAUSE SEQUENCE';
+    cinematic.hidden = false;
+    mainContent.inert = true;
+    pageFooter.inert = true;
+    renderOpeningBeat();
+    skipOpening.focus({ preventScroll: true });
+    if (!reducedMotion.matches)
+      openingTimer = setInterval(advanceOpening, 3200);
+  }
+  function toggleOpeningPause() {
+    if (reducedMotion.matches) { closeOpening(); return; }
+    if (openingPaused) {
+      openingPaused = false;
+      pauseOpening.textContent = 'PAUSE SEQUENCE';
+      openingTimer = setInterval(advanceOpening, 3200);
+    } else {
+      openingPaused = true;
+      pauseOpening.textContent = 'RESUME SEQUENCE';
+      if (openingTimer) clearInterval(openingTimer);
+      openingTimer = null;
+    }
+  }
+  skipOpening.addEventListener('click', closeOpening);
+  pauseOpening.addEventListener('click', toggleOpeningPause);
+  replayOpening.addEventListener('click', startOpening);
+  document.addEventListener('keydown', event => {
+    if (!cinematic.hidden && event.key === 'Escape') closeOpening();
+  });
+  startOpening();
+
   const output = document.getElementById('output');
   const form = document.getElementById('command-form');
   const input = document.getElementById('command-input');
