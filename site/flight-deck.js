@@ -27,8 +27,13 @@
     line('operator › ' + raw, 'muted');
     switch (command) {
       case 'help':
-        line('COMMANDS: activate | deactivate | status | reset | clear | quit');
+        line('COMMANDS: executors | activate | deactivate | status | reset | clear | quit');
         line('This is a browser-side teaching model, not a live .NET process.');
+        break;
+      case 'executors':
+        line('REGISTERED EXECUTORS');
+        line('  operator-light       FSM_API-backed Off/On operator light demonstration');
+        line('Select it in the .NET host with: --executor operator-light');
         break;
       case 'activate':
         if (!registered) { line('SESSION RELEASED. Run reset to create a new illustrative instance.', 'warning'); break; }
