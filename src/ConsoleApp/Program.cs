@@ -55,6 +55,21 @@ internal static class Program
     {
         try
         {
+            var executorList = new StringWriter();
+            ConsoleExecutorCatalog.PrintAvailable(executorList);
+            if (!executorList.ToString().Contains("operator-light", StringComparison.Ordinal))
+                throw new InvalidOperationException("The executor catalog did not list the operator-light registration.");
+
+            try
+            {
+                ConsoleExecutorCatalog.Create(options with { ExecutorId = "not-registered" });
+                throw new InvalidOperationException("The executor catalog accepted an unknown executor ID.");
+            }
+            catch (ArgumentException exception) when (exception.Message.Contains("operator-light", StringComparison.Ordinal))
+            {
+                // Unknown selections fail closed and report the available registration.
+            }
+
             var executor = ConsoleExecutorCatalog.Create(options);
             using (executor)
             {
