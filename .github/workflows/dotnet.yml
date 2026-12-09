@@ -41,3 +41,16 @@ jobs:
 
       - name: Run deterministic FSM_API host verification
         run: dotnet run --project src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-build -- --verify
+
+  pages-artifact:
+    needs: build-and-verify
+    if: success()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Assemble static Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
