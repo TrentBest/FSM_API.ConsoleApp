@@ -79,17 +79,20 @@ internal static class Program
             }
 
             var executor = ConsoleExecutorCatalog.Create(options);
+            if (executor is not OperatorLightExecutor light)
+                throw new InvalidOperationException("The operator-light registration did not create its expected executor type.");
+
             using (executor)
             {
-                if (executor.CurrentState != "Off" || executor.IsEnergized)
+                if (executor.CurrentState != "Off" || light.IsEnergized)
                     throw new InvalidOperationException("The executor did not initialize in the expected Off state.");
 
                 if (executor.Execute("activate", TextWriter.Null) != CommandResult.Continue ||
-                    executor.CurrentState != "On" || !executor.IsEnergized)
+                    executor.CurrentState != "On" || !light.IsEnergized)
                     throw new InvalidOperationException("Activation did not reach the expected On state.");
 
                 if (executor.Execute("deactivate", TextWriter.Null) != CommandResult.Continue ||
-                    executor.CurrentState != "Off" || executor.IsEnergized)
+                    executor.CurrentState != "Off" || light.IsEnergized)
                     throw new InvalidOperationException("Deactivation did not return to the expected Off state.");
             }
 
