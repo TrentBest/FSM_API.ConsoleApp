@@ -1,11 +1,12 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "e458327cd972420c72bae715f326a0b85e7f2a6a",
-  "purpose": "A configurable terminal host that runs domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
+  "sourceRevision": "1f1a2944e79d565e837d923183e494a66db8d9b4",
+  "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
       "console startup and shutdown",
+      "executor registration, ID selection, and fail-closed resolution",
       "terminal stream injection, prompt, and command dispatch",
       "host configuration for processing group, definition name, prompt, and banner",
       "executor session lifetime and disposal",
@@ -35,13 +36,13 @@
       "id": "composition",
       "title": "Host and executor",
       "classification": "implemented",
-      "description": "Shows ConsoleHost owning streams, prompt, dispatch, and disposal while OperatorLightExecutor owns its FSM-backed commands."
+      "description": "Shows ConsoleHost owning streams, prompt, dispatch, and disposal while ConsoleExecutorCatalog resolves a registered executor whose implementation owns its domain commands and composition."
     },
     {
       "id": "proof",
       "title": "Operator-light demonstration",
       "classification": "implemented",
-      "description": "The configured executor defines Off and On states, accepts activate/deactivate commands, ticks its processing group, and releases its instance."
+      "description": "The operator-light registration defines Off and On states, accepts activate/deactivate commands, ticks its processing group, and releases its instance."
     },
     {
       "id": "exploration",
@@ -57,6 +58,11 @@
     }
   ],
   "proof": [
+    {
+      "claim": "The executor catalog lists registered IDs and rejects unknown selections.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+    },
     {
       "claim": "The terminal host accepts injected streams and configurable host options.",
       "classification": "implemented",
@@ -81,8 +87,8 @@
   "interactionMode": "terminal/cockpit",
   "controls": [
     "Explore button scrolls to the mission briefing",
-    "Type help, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal",
-    "Keyboard-accessible links, buttons, and command input"
+    "Select the operator-light executor with --executor operator-light; use --list-executors to inspect registered executors",
+    "Type help, executors, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal"
   ],
   "audio": {
     "enabled": false,
