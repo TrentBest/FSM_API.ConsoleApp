@@ -114,7 +114,8 @@ The current executor uses the published API's processing-group update entry poin
 
 - **Implemented in source:** configurable host options, injected terminal streams, a registered executor catalog with fail-closed ID selection, the operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
-- **Implemented in source:** a static Console Flight Deck Pages experience with a five-beat skippable/replayable opening, responsive terminal instrument, clearly labelled browser-side teaching model, and an interactive executor-scaffold generator that copies a C# starter plus catalog registration. The generator does not execute code or install plugins. The site is not yet assembled as a Pages artifact, deployed, or runtime-verified.
+- **Implemented in source:** a static Console Flight Deck Pages experience with a five-beat skippable/replayable opening, responsive terminal instrument, clearly labelled browser-side teaching model, and an interactive executor-scaffold generator that copies a C# starter plus catalog registration. The generator does not execute code or install plugins.
+- **Artifact pipeline:** after build and deterministic verification succeed, CI packages `site/` as a GitHub Pages artifact. This workflow does not deploy it; artifact inspection, publication authorization, public route observation, and runtime exercise remain separate gates.
 - **Not yet implemented:** external executor discovery/loading, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
 - **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
 
