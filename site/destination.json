@@ -24,7 +24,7 @@
       "id": "arrival",
       "title": "Arrival at the flight deck",
       "classification": "fictional framing",
-      "description": "A restrained terminal systems boot introduces the ConsoleApp destination."
+      "description": "A five-beat, silent terminal boot sequence introduces the host/executor responsibility and hands off to the interactive flight deck. Visitors can skip, pause, replay, or use the reduced-motion path."
     },
     {
       "id": "purpose",
@@ -86,6 +86,7 @@
   ],
   "interactionMode": "terminal/cockpit",
   "controls": [
+    "Five-beat silent arrival sequence auto-plays on entry; skip/explore now, pause/resume, replay from the header, or press Escape to leave",
     "Explore button scrolls to the mission briefing",
     "Select the operator-light executor with --executor operator-light; use --list-executors to inspect registered executors",
     "Type help, executors, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal"
@@ -100,7 +101,7 @@
     "captions": "Not applicable; no speech or audio.",
     "mute": "Not applicable; no audio.",
     "keyboard": true,
-    "pause": "No continuous audio or forced motion; all controls remain user initiated."
+    "pause": "The arrival sequence can be paused/resumed or skipped; Escape exits it. Replay is user initiated. Reduced-motion preference presents a static beat with an explicit continue action."
   },
   "handoffs": [
     {
