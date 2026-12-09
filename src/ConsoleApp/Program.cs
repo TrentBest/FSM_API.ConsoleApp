@@ -19,25 +19,43 @@ internal static class Program
             return 0;
         }
 
+        if (mode == RunMode.ListExecutors)
+        {
+            ConsoleExecutorCatalog.PrintAvailable(Console.Out);
+            return 0;
+        }
+
         if (mode == RunMode.Verify)
             return RunVerification(options);
 
         if (mode == RunMode.Demo)
         {
             using var demoInput = new StringReader("status\nactivate\nstatus\ndeactivate\nstatus\nquit\n");
-            return new ConsoleHost().Run(demoInput, Console.Out, Console.Error,
-                new OperatorLightExecutor(options), options with { ShowBanner = true });
+            return RunInteractive(options with { ShowBanner = true }, demoInput);
         }
 
-        return new ConsoleHost().Run(Console.In, Console.Out, Console.Error,
-            new OperatorLightExecutor(options), options);
+        return RunInteractive(options, Console.In);
+    }
+
+    private static int RunInteractive(ConsoleHostOptions options, TextReader input)
+    {
+        try
+        {
+            var executor = ConsoleExecutorCatalog.Create(options);
+            return new ConsoleHost().Run(input, Console.Out, Console.Error, executor, options);
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"HOST STARTUP ERROR  {exception.Message}");
+            return 2;
+        }
     }
 
     private static int RunVerification(ConsoleHostOptions options)
     {
         try
         {
-            var executor = new OperatorLightExecutor(options);
+            var executor = ConsoleExecutorCatalog.Create(options);
             using (executor)
             {
                 if (executor.CurrentState != "Off" || executor.IsEnergized)
@@ -57,7 +75,7 @@ internal static class Program
             var transcript = new StringWriter();
             using var input = new StringReader("nonsense\nstatus\nquit\n");
             var hostExit = new ConsoleHost().Run(input, transcript, TextWriter.Null,
-                new OperatorLightExecutor(options with { DefinitionName = options.DefinitionName + ".HostCheck" }),
+                ConsoleExecutorCatalog.Create(options with { DefinitionName = options.DefinitionName + ".HostCheck" }),
                 options with { ShowBanner = false, Prompt = "test> " });
 
             if (hostExit != 0 ||
@@ -68,12 +86,13 @@ internal static class Program
             var eofTranscript = new StringWriter();
             using var eofInput = new StringReader(string.Empty);
             new ConsoleHost().Run(eofInput, eofTranscript, TextWriter.Null,
-                new OperatorLightExecutor(options with { DefinitionName = options.DefinitionName + ".EofCheck" }),
+                ConsoleExecutorCatalog.Create(options with { DefinitionName = options.DefinitionName + ".EofCheck" }),
                 options with { ShowBanner = false, Prompt = "eof> " });
 
             if (!eofTranscript.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
                 throw new InvalidOperationException("EOF did not close the executor session.");
 
+            Console.WriteLine("PASS  executor catalog resolves the configured operator-light executor");
             Console.WriteLine("PASS  configurable executor initialized in Off");
             Console.WriteLine("PASS  executor activated and deactivated through FSM_API");
             Console.WriteLine("PASS  injected host streams handled unknown input and status");
@@ -90,10 +109,11 @@ internal static class Program
     }
 }
 
-internal enum RunMode { Interactive, Demo, Verify, Help }
+internal enum RunMode { Interactive, Demo, Verify, Help, ListExecutors }
 internal enum CommandResult { Continue, Exit, Unknown }
 
 internal sealed record ConsoleHostOptions(
+    string ExecutorId = "operator-light",
     string ProcessingGroup = "ConsoleApp",
     string DefinitionName = "ConsoleApp.OperatorLight",
     string Prompt = "operator> ",
@@ -110,9 +130,15 @@ internal sealed record ConsoleHostOptions(
             switch (args[index])
             {
                 case "--help" or "-h": mode = RunMode.Help; break;
+                case "--list-executors": mode = RunMode.ListExecutors; break;
                 case "--verify": mode = RunMode.Verify; break;
                 case "--demo": mode = RunMode.Demo; break;
                 case "--no-banner": options = options with { ShowBanner = false }; break;
+                case "--executor":
+                    if (!TryReadValue(args, ref index, out var executorId))
+                    { error = "--executor requires a value."; return false; }
+                    options = options with { ExecutorId = executorId };
+                    break;
                 case "--processing-group":
                     if (!TryReadValue(args, ref index, out var group))
                     { error = "--processing-group requires a value."; return false; }
@@ -134,11 +160,12 @@ internal sealed record ConsoleHostOptions(
             }
         }
 
-        if (string.IsNullOrWhiteSpace(options.ProcessingGroup) ||
+        if (string.IsNullOrWhiteSpace(options.ExecutorId) ||
+            string.IsNullOrWhiteSpace(options.ProcessingGroup) ||
             string.IsNullOrWhiteSpace(options.DefinitionName) ||
             string.IsNullOrEmpty(options.Prompt))
         {
-            error = "Processing group and definition name must be non-empty; prompt cannot be null.";
+            error = "Executor ID, processing group, and definition name must be non-empty; prompt cannot be null.";
             return false;
         }
 
@@ -157,8 +184,10 @@ internal sealed record ConsoleHostOptions(
     public static void PrintHelp(TextWriter output)
     {
         output.WriteLine("THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK");
-        output.WriteLine("Usage: ConsoleApp [--demo | --verify] [configuration]");
+        output.WriteLine("Usage: ConsoleApp [--demo | --verify | --list-executors] [configuration]");
         output.WriteLine();
+        output.WriteLine("  --executor <id>            Select a registered executor (default: operator-light)");
+        output.WriteLine("  --list-executors           List registered executor IDs and descriptions");
         output.WriteLine("  --processing-group <name>  FSM_API processing group (default: ConsoleApp)");
         output.WriteLine("  --definition-name <name>   FSM definition name (default: ConsoleApp.OperatorLight)");
         output.WriteLine("  --prompt <text>            Interactive prompt (default: operator> )");
@@ -166,6 +195,49 @@ internal sealed record ConsoleHostOptions(
         output.WriteLine("  --demo                     Run a deterministic operator-light session");
         output.WriteLine("  --verify                   Verify executor and injected-stream host behavior");
         output.WriteLine("  --help                     Show this help");
+    }
+}
+
+/// <summary>
+/// Central registration point for hostable executors. The host consumes only the
+/// IConsoleExecutor contract; registrations own construction and domain composition.
+/// </summary>
+internal static class ConsoleExecutorCatalog
+{
+    private sealed record Registration(string Id, string Description,
+        Func<ConsoleHostOptions, IConsoleExecutor> Create);
+
+    private static readonly IReadOnlyDictionary<string, Registration> Registrations =
+        new Dictionary<string, Registration>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["operator-light"] = new(
+                "operator-light",
+                "FSM_API-backed Off/On operator light demonstration",
+                options => new OperatorLightExecutor(options))
+        };
+
+    public static IConsoleExecutor Create(ConsoleHostOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (!Registrations.TryGetValue(options.ExecutorId, out var registration))
+        {
+            var available = string.Join(", ", Registrations.Values
+                .OrderBy(item => item.Id, StringComparer.Ordinal)
+                .Select(item => item.Id));
+            throw new ArgumentException(
+                $"Unknown executor '{options.ExecutorId}'. Registered executors: {available}. Use --list-executors to inspect them.",
+                nameof(options));
+        }
+
+        return registration.Create(options);
+    }
+
+    public static void PrintAvailable(TextWriter output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        output.WriteLine("REGISTERED EXECUTORS");
+        foreach (var registration in Registrations.Values.OrderBy(item => item.Id, StringComparer.Ordinal))
+            output.WriteLine($"  {registration.Id,-20} {registration.Description}");
     }
 }
 
