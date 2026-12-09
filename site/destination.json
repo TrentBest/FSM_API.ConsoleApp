@@ -1,19 +1,20 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "fdf49f322f3ca3919640ac87397b2bb54ed1dc68",
-  "purpose": "A terminal-first .NET host demonstration that connects operator commands and session lifetime to FSM_API state-machine behavior.",
+  "sourceRevision": "e458327cd972420c72bae715f326a0b85e7f2a6a",
+  "purpose": "A configurable terminal host that runs domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
       "console startup and shutdown",
-      "operator command input and output",
-      "host composition",
-      "processing-group tick decisions",
-      "operator-facing examples"
+      "terminal stream injection, prompt, and command dispatch",
+      "host configuration for processing group, definition name, prompt, and banner",
+      "executor session lifetime and disposal",
+      "operator-facing host examples"
     ],
     "doesNotOwn": [
       "FSM definition and transition runtime",
       "general workflow orchestration and lifecycle",
+      "executor-specific domain logic beyond its own examples",
       "graphical rendering or visualization backends"
     ]
   },
@@ -28,19 +29,25 @@
       "id": "purpose",
       "title": "Mission briefing",
       "classification": "implemented",
-      "description": "Explains the host boundary and distinguishes ConsoleApp, FSM_API, and FSM_Execution."
+      "description": "Explains the reusable terminal host, replaceable executor contract, and boundaries with FSM_API and FSM_Execution."
+    },
+    {
+      "id": "composition",
+      "title": "Host and executor",
+      "classification": "implemented",
+      "description": "Shows ConsoleHost owning streams, prompt, dispatch, and disposal while OperatorLightExecutor owns its FSM-backed commands."
     },
     {
       "id": "proof",
       "title": "Operator-light demonstration",
       "classification": "implemented",
-      "description": "The .NET host defines Off and On states, accepts activate/deactivate commands, ticks its processing group, and releases the instance."
+      "description": "The configured executor defines Off and On states, accepts activate/deactivate commands, ticks its processing group, and releases its instance."
     },
     {
       "id": "exploration",
       "title": "Interactive teaching terminal",
       "classification": "illustrative",
-      "description": "A deterministic browser-side model demonstrates activate, deactivate, status, reset, clear, and quit; it is not connected to a live .NET process."
+      "description": "A deterministic browser-side model demonstrates commands and host concepts; it is not connected to a live .NET process."
     },
     {
       "id": "handoff",
@@ -51,12 +58,17 @@
   ],
   "proof": [
     {
-      "claim": "The console host composes an FSM_API 1.0.13 operator-light scenario.",
+      "claim": "The terminal host accepts injected streams and configurable host options.",
       "classification": "implemented",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
     },
     {
-      "claim": "The host build and deterministic runtime verification.",
+      "claim": "The operator-light executor composes the published FSM_API 1.0.13 contract.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+    },
+    {
+      "claim": "The host build and deterministic executor/host verification.",
       "classification": "verified only when the exact-revision workflow succeeds",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml"
     },
