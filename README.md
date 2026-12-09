@@ -38,6 +38,15 @@ The host accepts injected `TextReader` and `TextWriter` streams. It does not req
 
 This separation is intentional. New executors should implement their own domain commands and resource lifecycle; the host should remain domain-neutral. Registrations are currently compiled into the application. External plugin loading, configuration files, process supervision, scheduling, persistence, and FSM_Execution integration are not claimed as implemented.
 
+### Source layout
+
+- `Program.cs` — process entry point and startup/verification orchestration.
+- `ConsoleHostOptions.cs` — launch options and command-line parsing.
+- `ConsoleHost.cs` — injected terminal streams, dispatch loop, and session cleanup.
+- `IConsoleExecutor.cs` — host/executor boundary.
+- `ConsoleExecutorCatalog.cs` — stable executor IDs and construction registrations.
+- `OperatorLightExecutor.cs` — the FSM_API-backed domain example.
+
 ## Dependency and API version boundary
 
 The application currently references the **published** TheSingularityWorkshop.FSM_API NuGet package at **1.0.13** and uses its legacy FSM_API facade.
