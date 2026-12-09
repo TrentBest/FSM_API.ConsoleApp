@@ -16,8 +16,24 @@
     <a class="brand" href="https://github.com/TrentBest/FSM_API.ConsoleApp" aria-label="ConsoleApp repository">
       <span class="brand-mark">⌘</span><span>THE SINGULARITY WORKSHOP</span>
     </a>
-    <div class="topbar-right"><span class="live-dot"></span><span>CONSOLE SYSTEMS / 01</span><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">SOURCE ↗</a></div>
+    <div class="topbar-right"><span class="live-dot"></span><span>CONSOLE SYSTEMS / 01</span><button class="replay-opening" id="replay-opening" type="button">REPLAY OPENING ↺</button><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">SOURCE ↗</a></div>
   </header>
+
+  <section class="cinematic" id="cinematic" hidden role="dialog" aria-modal="true" aria-labelledby="cinematic-title">
+    <div class="cinematic-orbit orbit-one" aria-hidden="true"></div><div class="cinematic-orbit orbit-two" aria-hidden="true"></div>
+    <div class="cinematic-panel">
+      <p class="eyebrow"><span>THE SINGULARITY WORKSHOP</span><span>ARRIVAL SEQUENCE / CONSOLEAPP</span></p>
+      <p class="cinematic-kicker" id="cinematic-kicker">01 / ARRIVAL</p>
+      <h2 id="cinematic-title">A place for<br><em>the work to happen.</em></h2>
+      <p class="cinematic-copy" id="cinematic-copy" aria-live="polite">A dependable console host gives every executor a place to begin, operate, and finish cleanly.</p>
+      <div class="cinematic-progress" role="progressbar" aria-label="Opening sequence" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><span id="cinematic-progress"></span></div>
+      <div class="cinematic-actions">
+        <button class="primary" id="cinematic-skip" type="button">SKIP / EXPLORE NOW <span>↗</span></button>
+        <button class="cinematic-pause" id="cinematic-pause" type="button">PAUSE SEQUENCE</button>
+      </div>
+      <p class="cinematic-foot">SILENT BY DESIGN · FIVE BEATS · NO FORCED FULLSCREEN</p>
+    </div>
+  </section>
 
   <main id="flight-deck">
     <section class="arrival" id="arrival" aria-labelledby="arrival-title">
