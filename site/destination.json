@@ -87,6 +87,11 @@
       "claim": "The browser executor workshop generates a C# class scaffold and matching in-process catalog registration.",
       "classification": "implemented",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
+    },
+    {
+      "claim": "A static Pages artifact is packaged only after build and deterministic verification succeed; no deploy job is defined here.",
+      "classification": "verified only when the exact-revision workflow succeeds",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/.github/workflows/dotnet.yml"
     }
   ],
   "interactionMode": "terminal/cockpit",
