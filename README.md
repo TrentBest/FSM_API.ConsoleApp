@@ -7,43 +7,41 @@
 
 # FSM_API.ConsoleApp — The Console Flight Deck
 
-**A console-native host for exploring and operating finite-state behavior.**
+**A configurable terminal host for domain-specific executors.**
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/sith-policy.yml)
 [![ConsoleApp CI](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml/badge.svg?branch=development)](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml)
 
 ## Purpose
 
-ConsoleApp is the terminal-first host in the Workshop ecosystem. It gives an operator a direct, inspectable way to create and interact with FSM-backed behavior without requiring a graphical interface.
+ConsoleApp is the Workshop's console-native execution host. It provides a reusable terminal boundary for configuring, starting, interacting with, and disposing domain-specific executors. A console application should be a dependable workhorse: configurable at launch, testable without owning the process-wide terminal, and able to host different executors without absorbing their domain logic.
 
-It is intentionally a **host and demonstration**, not another FSM runtime or general workflow engine.
+The current implementation establishes that boundary with an operator-light executor. It is a foundation, not yet a general-purpose task runner or plugin platform.
 
 | Responsibility | Owner |
 |---|---|
-| FSM definitions, transitions, handles, and stepping behavior | [FSM_API](https://github.com/TrentBest/FSM_API) |
-| Console startup, command input, output, session lifetime, and host composition | **FSM_API.ConsoleApp** |
+| Terminal streams, prompt, dispatch loop, host options, session lifetime | **FSM_API.ConsoleApp host** |
+| Operator-light commands and its FSM-backed example composition | **OperatorLightExecutor** |
+| FSM definitions, transitions, handles, and processing behavior | [FSM_API](https://github.com/TrentBest/FSM_API) |
 | General workflow lifecycle, sequencing, cancellation, and outcomes | [FSM_Execution](https://github.com/TrentBest/FSM_Execution) |
 | Optional graphical presentation | GUI / Renderer / Visualize, when explicitly integrated |
 
-ConsoleApp does not require GUI, Renderer, Visualize, or a hosted service to run.
+The host accepts injected `TextReader` and `TextWriter` streams. It does not require GUI, Renderer, Visualize, a hosted service, or a process-wide Console singleton for its session loop.
 
-## Current implementation
+## Current architecture
 
-The first executable slice is a small operator-light scenario:
+- **ConsoleHost** owns the terminal session boundary: banner, prompt, input loop, command dispatch, error reporting, and executor disposal.
+- **IConsoleExecutor** defines the small host/executor contract: name, initial state, startup, help, command execution, and disposal.
+- **OperatorLightExecutor** is the current concrete executor. It composes an Off / On FSM through the published FSM_API package and implements activate, deactivate, and status.
+- **ConsoleHostOptions** configures the processing group, FSM definition name, prompt, and banner behavior.
 
-1. Build a reusable Off / On FSM definition.
-2. Create a live instance bound to a caller-owned context.
-3. Accept activate and deactivate commands.
-4. Step the FSM and inspect its resulting state and context.
-5. Explicitly unregister the instance when the session ends.
+This separation is intentional. New executors should implement their own domain commands and resource lifecycle; the host should remain domain-neutral. A future registry, configuration-file format, process supervision, scheduling, persistence, and FSM_Execution integration are not claimed as implemented.
 
-This is deliberately modest: it proves the host boundary end-to-end before expanding into richer operator workflows.
-
-### Dependency and API version boundary
+## Dependency and API version boundary
 
 The application currently references the **published** TheSingularityWorkshop.FSM_API NuGet package at **1.0.13** and uses its legacy FSM_API facade.
 
-The shorter FsmApi facade under namespace FSM_API is present on the FSM_API development source branch, but the FSM_API project documentation explicitly identifies it as the development API for the next major release. ConsoleApp must not compile against that unpublished API while claiming to consume the stable 1.x package.
+The shorter FsmApi facade under namespace FSM_API is present on the FSM_API development source branch, but the FSM_API project documentation identifies it as the development API for the next major release. ConsoleApp must not compile against that unpublished API while claiming to consume the stable 1.x package.
 
 When the newer API is actually published, dependency and source migration can be evaluated as a separate, evidence-backed change. No package is published by this repository.
 
@@ -56,34 +54,54 @@ dotnet restore src/ConsoleApp/ConsoleApp.csproj
 dotnet run --project src/ConsoleApp/ConsoleApp.csproj
 ~~~
 
-Interactive commands:
+### Configure the host
+
+~~~bash
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- \
+  --processing-group ConsoleOperator \
+  --definition-name Workshop.OperatorLight \
+  --prompt "flight-deck> " \
+  --no-banner
+~~~
+
+| Option | Purpose | Default |
+|---|---|---|
+| `--processing-group <name>` | FSM_API processing group stepped by the executor | `ConsoleApp` |
+| `--definition-name <name>` | FSM definition composed by the executor | `ConsoleApp.OperatorLight` |
+| `--prompt <text>` | Terminal prompt rendered by the host | `operator> ` |
+| `--no-banner` | Suppress the opening banner | Banner enabled |
+
+### Operator-light executor commands
 
 | Command | Effect |
 |---|---|
 | activate | Request the FSM to enter On |
 | deactivate | Request the FSM to enter Off |
 | status | Inspect current state and context output |
-| help | Show command reference |
-| quit | End the session and unregister the instance |
+| help | Show executor command reference |
+| quit | End the host session and dispose the executor |
 
-### Deterministic demonstration and verification
+### Demonstration and verification
 
 ~~~bash
 dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --demo
 dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --verify
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --help
 ~~~
 
---demo prints a deterministic transcript. --verify returns a non-zero exit code if the expected initial state, transitions, or context output are not observed. The GitHub Actions workflow builds the project and runs this verification command.
+- `--demo` runs a deterministic operator-light session.
+- `--verify` checks executor initialization and transitions, then exercises the actual host loop with injected streams. It covers unknown input, status, explicit quit, and EOF cleanup.
+- `--help` lists the host's configuration surface.
 
-The current scenario uses the published API's processing-group update entry point. For each operator command, the host ticks the group once to evaluate/select the transition and again to enter the destination state and run its `OnEnter` action. This reflects the published 1.0.13 lifecycle: transition selection marks the destination as not yet entered, and the next processing-group tick runs that entry action. ConsoleApp owns the operator session and chooses when to tick its group; it does not create a background scheduler or make claims about wall-clock timing.
+The current executor uses the published API's processing-group update entry point. For each operator command, it ticks the group once to evaluate/select the transition and again to enter the destination state and run its `OnEnter` action. This reflects the published 1.0.13 lifecycle: transition selection marks the destination as not yet entered, and the next processing-group tick runs that entry action. The host does not create a background scheduler or make claims about wall-clock timing.
 
 ## Evidence and status
 
-- **Implemented in source:** the console host, operator-light FSM composition, command loop, deterministic demo, and verification mode.
+- **Implemented in source:** configurable host options, injected terminal streams, host/executor contract, operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
 - **Implemented in source:** a static Console Flight Deck Pages experience with a responsive terminal instrument, a clearly labelled browser-side teaching model, and a StoryBuilder destination declaration. It is not yet assembled as a Pages artifact, deployed, or runtime-verified.
-- **Not yet implemented:** a general command/plugin system, persistent sessions, and integration with FSM_Execution.
-- **Not claimed:** a production terminal platform, a benchmark, or a hosted multi-user runtime.
+- **Not yet implemented:** executor discovery/registration, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
+- **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
 
 The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build is not a Pages artifact or deployment. Artifact assembly, inspection, deployment authorization, public route observation, and runtime exercise remain separate evidence states.
 
@@ -91,13 +109,13 @@ The Pages source lives in `site/`. The browser terminal is illustrative and does
 
 The Pages experience is authored as a terminal instrument rather than a generic website or a fake live shell:
 
-- **Arrival:** a quiet, cinematic console boot sequence with an immediate Explore action.
-- **Mission briefing:** show what ConsoleApp owns and how it differs from FSM_API and FSM_Execution.
+- **Arrival:** a restrained, cinematic console boot sequence with an immediate Explore action.
+- **Mission briefing:** show the configurable host/executor boundary and distinguish ConsoleApp, FSM_API, and FSM_Execution.
 - **Live proof:** replay the deterministic operator-light transcript and expose its source, package version, and verification evidence.
 - **Exploration:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries.
 - **Deep systems:** link to source, tests, workflows, and conventional documentation.
 
-Any browser-side terminal interaction will be labelled as a deterministic teaching model unless it is actually connected to a running .NET host. The Pages destination will follow the [StoryBuilder Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md), including skip/replay, keyboard access, reduced motion, and a silent path.
+Any browser-side terminal interaction is labelled as a deterministic teaching model unless it is actually connected to a running .NET host. The Pages destination follows the [StoryBuilder Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md), including skip/replay, accessibility, and a silent path.
 
 Pages authoring and deployment are separate work. No deployment is authorized by this implementation.
 
