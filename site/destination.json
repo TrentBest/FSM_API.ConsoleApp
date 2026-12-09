@@ -1,7 +1,7 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "1f1a2944e79d565e837d923183e494a66db8d9b4",
+  "sourceRevision": "b9bcad244cdbfa3a8e3e435c9636525deb762eb1",
   "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
@@ -61,17 +61,17 @@
     {
       "claim": "The executor catalog lists registered IDs and rejects unknown selections.",
       "classification": "implemented",
-      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/ConsoleExecutorCatalog.cs"
     },
     {
       "claim": "The terminal host accepts injected streams and configurable host options.",
       "classification": "implemented",
-      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/ConsoleHost.cs"
     },
     {
       "claim": "The operator-light executor composes the published FSM_API 1.0.13 contract.",
       "classification": "implemented",
-      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/Program.cs"
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/OperatorLightExecutor.cs"
     },
     {
       "claim": "The host build and deterministic executor/host verification.",
