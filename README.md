@@ -114,7 +114,7 @@ The current executor uses the published API's processing-group update entry poin
 
 - **Implemented in source:** configurable host options, injected terminal streams, a registered executor catalog with fail-closed ID selection, the operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
-- **Implemented in source:** a static Console Flight Deck Pages experience with a responsive terminal instrument, a clearly labelled browser-side teaching model, and a StoryBuilder destination declaration. It is not yet assembled as a Pages artifact, deployed, or runtime-verified.
+- **Implemented in source:** a static Console Flight Deck Pages experience with a five-beat skippable/replayable opening, responsive terminal instrument, clearly labelled browser-side teaching model, and an interactive executor-scaffold generator that copies a C# starter plus catalog registration. The generator does not execute code or install plugins. The site is not yet assembled as a Pages artifact, deployed, or runtime-verified.
 - **Not yet implemented:** external executor discovery/loading, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
 - **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
 
@@ -127,7 +127,7 @@ The Pages experience is authored as a terminal instrument rather than a generic 
 - **Arrival:** a five-beat, silent console boot sequence with immediate Skip / Explore, pause/resume, replay, Escape-to-exit, and a reduced-motion continuation path.
 - **Mission briefing:** show the configurable host/executor boundary and distinguish ConsoleApp, FSM_API, and FSM_Execution.
 - **Live proof:** replay the deterministic operator-light transcript and expose its source, package version, and verification evidence.
-- **Exploration:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries.
+- **Exploration and creation:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries, then generate a copyable executor class and catalog registration to adapt in their own fork.
 - **Deep systems:** link to source, tests, workflows, and conventional documentation.
 
 Any browser-side terminal interaction is labelled as a deterministic teaching model unless it is actually connected to a running .NET host. The Pages destination follows the [StoryBuilder Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md), including skip/replay, accessibility, and a silent path.
