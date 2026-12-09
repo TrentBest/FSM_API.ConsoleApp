@@ -4,117 +4,82 @@ namespace ConsoleApp;
 
 internal static class Program
 {
-    private const string ProcessingGroup = "ConsoleApp";
-    private const string DefinitionName = "ConsoleApp.OperatorLight";
-
     private static int Main(string[] args)
     {
-        if (args.Length > 0 && args[0] is "--help" or "-h")
+        if (!ConsoleHostOptions.TryParse(args, out var options, out var mode, out var error))
         {
-            PrintHelp();
+            Console.Error.WriteLine(error);
+            Console.Error.WriteLine("Use --help for supported options.");
+            return 2;
+        }
+
+        if (mode == RunMode.Help)
+        {
+            ConsoleHostOptions.PrintHelp(Console.Out);
             return 0;
         }
 
-        if (args.Length > 0 && args[0] == "--verify")
+        if (mode == RunMode.Verify)
+            return RunVerification(options);
+
+        if (mode == RunMode.Demo)
         {
-            return RunVerification();
+            using var demoInput = new StringReader("status\nactivate\nstatus\ndeactivate\nstatus\nquit\n");
+            return new ConsoleHost().Run(demoInput, Console.Out, Console.Error,
+                new OperatorLightExecutor(options), options with { ShowBanner = true });
         }
 
-        if (args.Length > 0 && args[0] == "--demo")
-        {
-            RunDeterministicDemo();
-            return 0;
-        }
-
-        RunInteractiveSession();
-        return 0;
+        return new ConsoleHost().Run(Console.In, Console.Out, Console.Error,
+            new OperatorLightExecutor(options), options);
     }
 
-    private static void RunInteractiveSession()
+    private static int RunVerification(ConsoleHostOptions options)
     {
-        Console.WriteLine("THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK");
-        Console.WriteLine("A console-native host exercising the published FSM_API 1.x contract.");
-        Console.WriteLine("Type help for commands. Type quit to leave.\n");
-
-        var machine = CreateOperatorMachine();
         try
         {
-            Console.WriteLine($"SESSION READY  definition={DefinitionName}");
-            Console.WriteLine($"STATE          {machine.Handle.CurrentState}");
-
-            while (true)
+            var executor = new OperatorLightExecutor(options);
+            using (executor)
             {
-                Console.Write("operator> ");
-                var command = Console.ReadLine();
-                if (command is null || command.Equals("quit", StringComparison.OrdinalIgnoreCase))
-                    break;
+                if (executor.CurrentState != "Off" || executor.IsEnergized)
+                    throw new InvalidOperationException("The executor did not initialize in the expected Off state.");
 
-                if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
-                {
-                    PrintHelp();
-                    continue;
-                }
+                if (executor.Execute("activate", TextWriter.Null) != CommandResult.Continue ||
+                    executor.CurrentState != "On" || !executor.IsEnergized)
+                    throw new InvalidOperationException("Activation did not reach the expected On state.");
 
-                if (command.Equals("status", StringComparison.OrdinalIgnoreCase))
-                {
-                    PrintStatus(machine);
-                    continue;
-                }
-
-                if (command.Equals("activate", StringComparison.OrdinalIgnoreCase))
-                {
-                    machine.Context.RequestedOn = true;
-                    FSM_API.Interaction.Update(ProcessingGroup); // Evaluate and select the transition.
-                    FSM_API.Interaction.Update(ProcessingGroup); // Enter the destination state and run OnEnter.
-                    PrintStatus(machine);
-                    continue;
-                }
-
-                if (command.Equals("deactivate", StringComparison.OrdinalIgnoreCase))
-                {
-                    machine.Context.RequestedOn = false;
-                    FSM_API.Interaction.Update(ProcessingGroup); // Evaluate and select the transition.
-                    FSM_API.Interaction.Update(ProcessingGroup); // Enter the destination state and run OnEnter.
-                    PrintStatus(machine);
-                    continue;
-                }
-
-                Console.WriteLine("UNKNOWN COMMAND  Type 'help' to inspect the command surface.");
+                if (executor.Execute("deactivate", TextWriter.Null) != CommandResult.Continue ||
+                    executor.CurrentState != "Off" || executor.IsEnergized)
+                    throw new InvalidOperationException("Deactivation did not return to the expected Off state.");
             }
-        }
-        finally
-        {
-            FSM_API.Interaction.DestroyInstance(machine.Handle);
-            Console.WriteLine("SESSION CLOSED  FSM instance explicitly unregistered.");
-        }
-    }
 
-    private static int RunVerification()
-    {
-        var machine = CreateOperatorMachine();
-        try
-        {
-            if (machine.Handle.CurrentState != "Off")
-                throw new InvalidOperationException("Initial state should be Off.");
+            // Exercise the actual host loop with injected streams: invalid input, status,
+            // explicit quit, and EOF are independent of the process-wide Console singleton.
+            var transcript = new StringWriter();
+            using var input = new StringReader("nonsense\nstatus\nquit\n");
+            var hostExit = new ConsoleHost().Run(input, transcript, TextWriter.Null,
+                new OperatorLightExecutor(options with { DefinitionName = options.DefinitionName + ".HostCheck" }),
+                options with { ShowBanner = false, Prompt = "test> " });
 
-            machine.Context.RequestedOn = true;
-            FSM_API.Interaction.Update(ProcessingGroup);
-            FSM_API.Interaction.Update(ProcessingGroup);
-            if (machine.Handle.CurrentState != "On" || !machine.Context.IsOn)
-                throw new InvalidOperationException("Activation transition did not reach On.");
+            if (hostExit != 0 ||
+                !transcript.ToString().Contains("UNKNOWN COMMAND", StringComparison.Ordinal) ||
+                !transcript.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("The injected-stream host session did not complete its command/cleanup path.");
 
-            machine.Context.RequestedOn = false;
-            FSM_API.Interaction.Update(ProcessingGroup);
-            FSM_API.Interaction.Update(ProcessingGroup);
-            if (machine.Handle.CurrentState != "Off" || machine.Context.IsOn)
-                throw new InvalidOperationException("Deactivation transition did not return to Off.");
+            var eofTranscript = new StringWriter();
+            using var eofInput = new StringReader(string.Empty);
+            new ConsoleHost().Run(eofInput, eofTranscript, TextWriter.Null,
+                new OperatorLightExecutor(options with { DefinitionName = options.DefinitionName + ".EofCheck" }),
+                options with { ShowBanner = false, Prompt = "eof> " });
 
-            Console.WriteLine("PASS  definition built");
-            Console.WriteLine("PASS  live instance created");
-            Console.WriteLine("PASS  Off -> On transition observed");
-            Console.WriteLine("PASS  On -> Off transition observed");
-            Console.WriteLine("PASS  live instance explicitly destroyed");
-            Console.WriteLine("VERIFIED  deterministic FSM_API 1.0.13 console-host smoke scenario");
+            if (!eofTranscript.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("EOF did not close the executor session.");
+
+            Console.WriteLine("PASS  configurable executor initialized in Off");
+            Console.WriteLine("PASS  executor activated and deactivated through FSM_API");
+            Console.WriteLine("PASS  injected host streams handled unknown input and status");
+            Console.WriteLine("PASS  explicit quit disposed the executor");
+            Console.WriteLine("PASS  EOF disposed the executor");
+            Console.WriteLine("VERIFIED  configurable console host and FSM_API 1.0.13 operator-light executor");
             return 0;
         }
         catch (Exception exception)
@@ -122,88 +87,270 @@ internal static class Program
             Console.Error.WriteLine($"FAIL  {exception.Message}");
             return 1;
         }
-        finally
+    }
+}
+
+internal enum RunMode { Interactive, Demo, Verify, Help }
+internal enum CommandResult { Continue, Exit, Unknown }
+
+internal sealed record ConsoleHostOptions(
+    string ProcessingGroup = "ConsoleApp",
+    string DefinitionName = "ConsoleApp.OperatorLight",
+    string Prompt = "operator> ",
+    bool ShowBanner = true)
+{
+    public static bool TryParse(string[] args, out ConsoleHostOptions options, out RunMode mode, out string error)
+    {
+        options = new ConsoleHostOptions();
+        mode = RunMode.Interactive;
+        error = string.Empty;
+
+        for (var index = 0; index < args.Length; index++)
         {
-            FSM_API.Interaction.DestroyInstance(machine.Handle);
+            switch (args[index])
+            {
+                case "--help" or "-h": mode = RunMode.Help; break;
+                case "--verify": mode = RunMode.Verify; break;
+                case "--demo": mode = RunMode.Demo; break;
+                case "--no-banner": options = options with { ShowBanner = false }; break;
+                case "--processing-group":
+                    if (!TryReadValue(args, ref index, out var group))
+                    { error = "--processing-group requires a value."; return false; }
+                    options = options with { ProcessingGroup = group };
+                    break;
+                case "--definition-name":
+                    if (!TryReadValue(args, ref index, out var definition))
+                    { error = "--definition-name requires a value."; return false; }
+                    options = options with { DefinitionName = definition };
+                    break;
+                case "--prompt":
+                    if (!TryReadValue(args, ref index, out var prompt))
+                    { error = "--prompt requires a value."; return false; }
+                    options = options with { Prompt = prompt };
+                    break;
+                default:
+                    error = $"Unknown option: {args[index]}";
+                    return false;
+            }
         }
+
+        if (string.IsNullOrWhiteSpace(options.ProcessingGroup) ||
+            string.IsNullOrWhiteSpace(options.DefinitionName) ||
+            string.IsNullOrEmpty(options.Prompt))
+        {
+            error = "Processing group and definition name must be non-empty; prompt cannot be null.";
+            return false;
+        }
+
+        return true;
     }
 
-    private static void RunDeterministicDemo()
+    private static bool TryReadValue(string[] args, ref int index, out string value)
     {
-        var machine = CreateOperatorMachine();
+        value = string.Empty;
+        if (index + 1 >= args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
+            return false;
+        value = args[++index];
+        return true;
+    }
+
+    public static void PrintHelp(TextWriter output)
+    {
+        output.WriteLine("THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK");
+        output.WriteLine("Usage: ConsoleApp [--demo | --verify] [configuration]");
+        output.WriteLine();
+        output.WriteLine("  --processing-group <name>  FSM_API processing group (default: ConsoleApp)");
+        output.WriteLine("  --definition-name <name>   FSM definition name (default: ConsoleApp.OperatorLight)");
+        output.WriteLine("  --prompt <text>            Interactive prompt (default: operator> )");
+        output.WriteLine("  --no-banner                Suppress the opening banner");
+        output.WriteLine("  --demo                     Run a deterministic operator-light session");
+        output.WriteLine("  --verify                   Verify executor and injected-stream host behavior");
+        output.WriteLine("  --help                     Show this help");
+    }
+}
+
+/// <summary>
+/// Owns the terminal session boundary: input, output, prompts, dispatch, and executor disposal.
+/// It deliberately knows nothing about FSM_API definitions or state-transition mechanics.
+/// </summary>
+internal sealed class ConsoleHost
+{
+    public int Run(TextReader input, TextWriter output, TextWriter error,
+        IConsoleExecutor executor, ConsoleHostOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(executor);
+        ArgumentNullException.ThrowIfNull(options);
+
         try
         {
-            Console.WriteLine("DEMO // OPERATOR LIGHT");
-            Console.WriteLine($"01  CREATED  {machine.Handle.CurrentState}");
-            machine.Context.RequestedOn = true;
-            FSM_API.Interaction.Update(ProcessingGroup);
-            FSM_API.Interaction.Update(ProcessingGroup);
-            Console.WriteLine($"02  COMMAND  activate  -> {machine.Handle.CurrentState}");
-            machine.Context.RequestedOn = false;
-            FSM_API.Interaction.Update(ProcessingGroup);
-            FSM_API.Interaction.Update(ProcessingGroup);
-            Console.WriteLine($"03  COMMAND  deactivate -> {machine.Handle.CurrentState}");
+            if (options.ShowBanner)
+            {
+                output.WriteLine("THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK");
+                output.WriteLine("A configurable console host for FSM-backed executors.");
+                output.WriteLine("Type help for commands. Type quit to leave.");
+                output.WriteLine();
+            }
+
+            executor.Start(output);
+            output.WriteLine($"SESSION READY  executor={executor.Name}");
+            output.WriteLine($"STATE          {executor.CurrentState}");
+
+            while (true)
+            {
+                output.Write(options.Prompt);
+                var line = input.ReadLine();
+                if (line is null)
+                    break;
+
+                var command = line.Trim();
+                if (command.Equals("quit", StringComparison.OrdinalIgnoreCase))
+                    break;
+
+                if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
+                {
+                    executor.WriteHelp(output);
+                    continue;
+                }
+
+                var result = executor.Execute(command, output);
+                if (result == CommandResult.Exit)
+                    break;
+                if (result == CommandResult.Unknown)
+                    output.WriteLine("UNKNOWN COMMAND  Type 'help' to inspect this executor's command surface.");
+            }
+
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            error.WriteLine($"HOST ERROR  {exception.Message}");
+            return 1;
         }
         finally
         {
-            FSM_API.Interaction.DestroyInstance(machine.Handle);
-            Console.WriteLine("04  RELEASED  instance unregistered");
+            executor.Dispose();
+            output.WriteLine("SESSION CLOSED  executor disposed.");
         }
     }
+}
 
-    private static (FSMHandle Handle, OperatorContext Context) CreateOperatorMachine()
+/// <summary>
+/// Executor contract: a host can operate different domain-specific executors without
+/// taking ownership of their implementation or duplicating their runtime.
+/// </summary>
+internal interface IConsoleExecutor : IDisposable
+{
+    string Name { get; }
+    string CurrentState { get; }
+    void Start(TextWriter output);
+    void WriteHelp(TextWriter output);
+    CommandResult Execute(string command, TextWriter output);
+}
+
+internal sealed class OperatorLightExecutor : IConsoleExecutor
+{
+    private readonly ConsoleHostOptions _options;
+    private readonly OperatorContext _context = new();
+    private readonly FSMHandle _handle;
+    private bool _disposed;
+
+    public OperatorLightExecutor(ConsoleHostOptions options)
     {
-        var context = new OperatorContext();
-
+        _options = options;
         FSM_API.Create.CreateFiniteStateMachine(
-                DefinitionName,
+                options.DefinitionName,
                 processRate: -1,
-                processingGroup: ProcessingGroup)
+                processingGroup: options.ProcessingGroup)
             .State("Off", onEnter: state =>
             {
-                if (state is OperatorContext operatorContext)
-                    operatorContext.IsOn = false;
+                if (state is OperatorContext context) context.IsOn = false;
             }, onUpdate: null, onExit: null)
             .State("On", onEnter: state =>
             {
-                if (state is OperatorContext operatorContext)
-                    operatorContext.IsOn = true;
+                if (state is OperatorContext context) context.IsOn = true;
             }, onUpdate: null, onExit: null)
             .WithInitialState("Off")
             .Transition("Off", "On", state =>
-                state is OperatorContext operatorContext && operatorContext.RequestedOn)
+                state is OperatorContext context && context.RequestedOn)
             .Transition("On", "Off", state =>
-                state is OperatorContext operatorContext && !operatorContext.RequestedOn)
+                state is OperatorContext context && !context.RequestedOn)
             .BuildDefinition();
 
-        var handle = FSM_API.Create.CreateInstance(DefinitionName, context, ProcessingGroup);
-
-        // The processing-group update is the published API's canonical host tick.
-        // It enters the initial state, runs OnEnter, updates the state, and evaluates transitions.
-        FSM_API.Interaction.Update(ProcessingGroup);
-        return (handle, context);
+        _handle = FSM_API.Create.CreateInstance(options.DefinitionName, _context, options.ProcessingGroup);
+        FSM_API.Interaction.Update(options.ProcessingGroup);
     }
 
-    private static void PrintStatus((FSMHandle Handle, OperatorContext Context) machine)
+    public string Name => _options.DefinitionName;
+    public string CurrentState => _handle.CurrentState;
+    public bool IsEnergized => _context.IsOn;
+
+    public void Start(TextWriter output) => output.WriteLine($"EXECUTOR READY  definition={Name}");
+
+    public CommandResult Execute(string command, TextWriter output)
     {
-        Console.WriteLine($"STATE          {machine.Handle.CurrentState}");
-        Console.WriteLine($"OUTPUT         {(machine.Context.IsOn ? "ENERGIZED" : "DE-ENERGIZED")}");
-        Console.WriteLine($"CONTEXT        {machine.Context.Name}");
+        if (command.Equals("activate", StringComparison.OrdinalIgnoreCase))
+        {
+            _context.RequestedOn = true;
+            TickTransition();
+            PrintStatus(output);
+            return CommandResult.Continue;
+        }
+
+        if (command.Equals("deactivate", StringComparison.OrdinalIgnoreCase))
+        {
+            _context.RequestedOn = false;
+            TickTransition();
+            PrintStatus(output);
+            return CommandResult.Continue;
+        }
+
+        if (command.Equals("status", StringComparison.OrdinalIgnoreCase))
+        {
+            PrintStatus(output);
+            return CommandResult.Continue;
+        }
+
+        return CommandResult.Unknown;
     }
 
-    private static void PrintHelp()
+    public void WriteHelp(TextWriter output)
     {
-        Console.WriteLine("COMMANDS");
-        Console.WriteLine("  activate    Request the FSM to enter On");
-        Console.WriteLine("  deactivate  Request the FSM to enter Off");
-        Console.WriteLine("  status      Inspect the live handle and context");
-        Console.WriteLine("  help        Show this command reference");
-        Console.WriteLine("  quit        Explicitly end the session");
-        Console.WriteLine();
-        Console.WriteLine("HOST MODEL");
-        Console.WriteLine("  ConsoleApp owns input, output, and session lifetime.");
-        Console.WriteLine("  FSM_API owns state definitions, transition evaluation, and handles.");
-        Console.WriteLine("  This sample steps the handle explicitly; it does not create a scheduler.");
+        output.WriteLine("EXECUTOR COMMANDS");
+        output.WriteLine("  activate    Request the FSM to enter On");
+        output.WriteLine("  deactivate  Request the FSM to enter Off");
+        output.WriteLine("  status      Inspect current state and output");
+        output.WriteLine("  help        Show this command reference");
+        output.WriteLine("  quit        End the host session and dispose the executor");
+        output.WriteLine();
+        output.WriteLine("HOST CONTRACT");
+        output.WriteLine("  Host owns streams, prompt, dispatch, and session lifetime.");
+        output.WriteLine("  Executor owns its domain-specific commands and FSM_API composition.");
+        output.WriteLine("  FSM_API owns state definitions, transitions, handles, and processing.");
+    }
+
+    private void TickTransition()
+    {
+        // Published FSM_API 1.0.13 selects a transition on one processing-group tick,
+        // then enters the destination and runs OnEnter on the following tick.
+        FSM_API.Interaction.Update(_options.ProcessingGroup);
+        FSM_API.Interaction.Update(_options.ProcessingGroup);
+    }
+
+    private void PrintStatus(TextWriter output)
+    {
+        output.WriteLine($"STATE          {CurrentState}");
+        output.WriteLine($"OUTPUT         {(_context.IsOn ? "ENERGIZED" : "DE-ENERGIZED")}");
+        output.WriteLine($"CONTEXT        {_context.Name}");
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        FSM_API.Interaction.DestroyInstance(_handle);
     }
 
     private sealed class OperatorContext : IStateContext
