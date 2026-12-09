@@ -55,6 +55,14 @@ internal static class Program
     {
         try
         {
+            if (!ConsoleHostOptions.TryParse(
+                    ["--executor", "operator-light", "--processing-group", "Verification"],
+                    out var parsedOptions, out var parsedMode, out var parseError) ||
+                parsedOptions.ExecutorId != "operator-light" ||
+                parsedOptions.ProcessingGroup != "Verification" ||
+                parsedMode != RunMode.Interactive)
+                throw new InvalidOperationException($"Executor CLI configuration did not parse correctly: {parseError}");
+
             var executorList = new StringWriter();
             ConsoleExecutorCatalog.PrintAvailable(executorList);
             if (!executorList.ToString().Contains("operator-light", StringComparison.Ordinal))
