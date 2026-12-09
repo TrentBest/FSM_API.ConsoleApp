@@ -1,7 +1,7 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "b9bcad244cdbfa3a8e3e435c9636525deb762eb1",
+  "sourceRevision": "2d49754c43655ee3733ff6bccba90e3c872118d0",
   "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
@@ -48,7 +48,7 @@
       "id": "exploration",
       "title": "Interactive teaching terminal",
       "classification": "illustrative",
-      "description": "A deterministic browser-side model demonstrates commands and host concepts; it is not connected to a live .NET process."
+      "description": "Visitors can explore a clearly labelled browser-side teaching terminal and generate a copyable C# executor starter plus catalog registration. Generated code is a source scaffold only; it is not executed or loaded as a plugin."
     },
     {
       "id": "handoff",
@@ -82,6 +82,11 @@
       "claim": "The in-browser command terminal is a teaching illustration.",
       "classification": "illustrative",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
+    },
+    {
+      "claim": "The browser executor workshop generates a C# class scaffold and matching in-process catalog registration.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
     }
   ],
   "interactionMode": "terminal/cockpit",
@@ -89,7 +94,8 @@
     "Five-beat silent arrival sequence auto-plays on entry; skip/explore now, pause/resume, replay from the header, or press Escape to leave",
     "Explore button scrolls to the mission briefing",
     "Select the operator-light executor with --executor operator-light; use --list-executors to inspect registered executors",
-    "Type help, executors, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal"
+    "Type help, executors, activate, deactivate, status, reset, clear, or quit in the browser teaching terminal",
+    "Build an executor: edit its stable ID, C# class name, and purpose; generate and copy the source scaffold and catalog registration"
   ],
   "audio": {
     "enabled": false,
