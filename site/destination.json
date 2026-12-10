@@ -1,7 +1,7 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "6b515ea43da6f9f63042f6eb2009f93126195169",
+  "sourceRevision": "09b231d761dc3a27dc317a7c133e403452707025",
   "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
@@ -92,6 +92,11 @@
       "claim": "A static Pages artifact is assembled after build and deterministic verification; publication requires an empty development approval commit naming its exact parent source SHA.",
       "classification": "implemented",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/.github/workflows/dotnet.yml"
+    },
+    {
+      "claim": "The host reports executor-disposal failures while preserving the session-closed marker.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/ConsoleHost.cs"
     }
   ],
   "interactionMode": "terminal/cockpit",
