@@ -14,6 +14,10 @@
 
 ## Purpose
 
+## Architecture and verification
+
+The implementation boundaries, executor lifecycle, explicit non-goals, and Pages/runtime distinction are documented in [Architecture](docs/ARCHITECTURE.md). The deterministic verification surface, exact-revision evidence rules, and manual publication gate are documented in [Verification](docs/VERIFICATION.md).
+
 ConsoleApp is the Workshop's console-native execution host. It provides a reusable terminal boundary for configuring, starting, interacting with, and disposing domain-specific executors. A console application should be a dependable workhorse: configurable at launch, testable without owning the process-wide terminal, and able to host different executors without absorbing their domain logic.
 
 The current implementation establishes that boundary with a small executor catalog and an operator-light registration. The host can select a registered executor by stable ID; the catalog is an in-process extension seam, not yet an external plugin platform or general-purpose task runner.
