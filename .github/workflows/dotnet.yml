@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [development, master]
   workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: "Publish the verified Pages artifact (explicit human authorization)."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,7 +63,7 @@ jobs:
 
   deploy-pages:
     needs: pages-artifact
-    if: github.ref == 'refs/heads/development'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.publish_pages
     runs-on: ubuntu-24.04
     permissions:
       pages: write
