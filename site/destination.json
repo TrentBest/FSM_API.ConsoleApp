@@ -1,7 +1,7 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "09b231d761dc3a27dc317a7c133e403452707025",
+  "sourceRevision": "619dd887eb0fbb8ca93d056281c3af2c4b283c92",
   "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
   "ownership": {
     "owns": [
