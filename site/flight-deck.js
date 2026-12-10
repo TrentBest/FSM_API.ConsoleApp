@@ -63,14 +63,14 @@
     renderOpeningBeat();
     skipOpening.focus({ preventScroll: true });
     if (!reducedMotion.matches)
-      openingTimer = setInterval(advanceOpening, 3200);
+      openingTimer = setInterval(advanceOpening, 4800);
   }
   function toggleOpeningPause() {
     if (reducedMotion.matches) { closeOpening(); return; }
     if (openingPaused) {
       openingPaused = false;
       pauseOpening.textContent = 'PAUSE SEQUENCE';
-      openingTimer = setInterval(advanceOpening, 3200);
+      openingTimer = setInterval(advanceOpening, 4800);
     } else {
       openingPaused = true;
       pauseOpening.textContent = 'RESUME SEQUENCE';
