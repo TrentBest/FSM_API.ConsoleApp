@@ -15,12 +15,13 @@ internal sealed class ConsoleHost
         ArgumentNullException.ThrowIfNull(executor);
         ArgumentNullException.ThrowIfNull(options);
 
+        var exitCode = 0;
         try
         {
             if (options.ShowBanner)
             {
                 output.WriteLine("THE SINGULARITY WORKSHOP // CONSOLE FLIGHT DECK");
-                output.WriteLine("A configurable console host for FSM-backed executors.");
+                output.WriteLine("A configurable console host for domain-specific executors.");
                 output.WriteLine("Type help for commands. Type quit to leave.");
                 output.WriteLine();
             }
@@ -52,18 +53,27 @@ internal sealed class ConsoleHost
                 if (result == CommandResult.Unknown)
                     output.WriteLine("UNKNOWN COMMAND  Type 'help' to inspect this executor's command surface.");
             }
-
-            return 0;
         }
         catch (Exception exception)
         {
             error.WriteLine($"HOST ERROR  {exception.Message}");
-            return 1;
+            exitCode = 1;
         }
         finally
         {
-            executor.Dispose();
-            output.WriteLine("SESSION CLOSED  executor disposed.");
+            try
+            {
+                executor.Dispose();
+            }
+            catch (Exception exception)
+            {
+                error.WriteLine($"EXECUTOR DISPOSAL ERROR  {exception.Message}");
+                exitCode = 1;
+            }
+
+            output.WriteLine("SESSION CLOSED  executor disposal attempted.");
         }
+
+        return exitCode;
     }
 }
