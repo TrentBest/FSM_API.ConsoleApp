@@ -89,7 +89,7 @@
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
     },
     {
-      "claim": "A static Pages artifact is assembled only after build and deterministic verification succeed; publication requires a manual workflow_dispatch from development with publish_pages=true.",
+      "claim": "A static Pages artifact is assembled after build and deterministic verification; publication requires an empty development approval commit naming its exact parent source SHA.",
       "classification": "implemented",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/.github/workflows/dotnet.yml"
     }
@@ -135,9 +135,11 @@
   "publication": {
     "workflow": ".github/workflows/dotnet.yml",
     "eligibleRef": "development",
-    "authorization": "manual workflow_dispatch with publish_pages=true",
-    "defaultInput": false,
+    "authorization": "human-authored empty approval commit",
+    "approvalCommitMessage": "publish-pages: approve <parent-source-sha>",
+    "verifiesParentSha": true,
+    "requiresEmptyCommit": true,
     "automaticOnPush": false,
-    "notes": "Build and artifact assembly do not publish the site. Pull requests, push events, master, and manual runs without explicit opt-in do not deploy."
+    "notes": "The approval commit changes no files. CI rebuilds and verifies its unchanged parent tree before publication. Ordinary pushes, master, and pull requests do not deploy."
   }
 }
