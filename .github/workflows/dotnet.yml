@@ -5,14 +5,6 @@ on:
     branches: [development, master]
   pull_request:
     branches: [development, master]
-  workflow_dispatch:
-    inputs:
-      publish_pages:
-        description: "Publish the verified Pages artifact (explicit human authorization)."
-        required: true
-        type: boolean
-        default: false
-
 permissions:
   contents: read
 
@@ -61,9 +53,31 @@ jobs:
         with:
           path: site
 
+  publication-approval:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development' && startsWith(github.event.head_commit.message, 'publish-pages: approve ')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out approved source
+        uses: actions/checkout@v4
+      - name: Validate exact parent revision and empty approval commit
+        shell: bash
+        run: |
+          parent="$(git rev-parse HEAD^)"
+          expected="publish-pages: approve ${parent}"
+          actual="$(jq -r '.head_commit.message' "$GITHUB_EVENT_PATH")"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Approval message must be exactly: $expected"
+            exit 1
+          fi
+          if ! git diff --quiet HEAD^ HEAD; then
+            echo "::error::The publication approval commit must be empty; it may not change the reviewed artifact."
+            exit 1
+          fi
+          echo "Approved source revision: $parent"
+
   deploy-pages:
-    needs: pages-artifact
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.publish_pages
+    needs: [pages-artifact, publication-approval]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/development' && needs.pages-artifact.result == 'success' && needs.publication-approval.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       pages: write
