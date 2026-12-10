@@ -115,11 +115,11 @@ The current executor uses the published API's processing-group update entry poin
 - **Implemented in source:** configurable host options, injected terminal streams, a registered executor catalog with fail-closed ID selection, the operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
 - **Implemented in source:** a static Console Flight Deck Pages experience with a five-beat skippable/replayable opening, responsive terminal instrument, clearly labelled browser-side teaching model, and an interactive executor-scaffold generator that copies a C# starter plus catalog registration. The generator does not execute code or install plugins.
-- **Publication gate:** CI assembles the `site/` artifact only after build and deterministic verification succeed. Publishing requires a human to dispatch the workflow from `development` and explicitly set `publish_pages=true`; the default is `false`. Pushes to either branch, pull requests, and manual runs without that opt-in never deploy.
+- **Publication gate:** CI assembles the `site/` artifact only after build and deterministic verification succeed. Publishing requires a separate, human-authored empty commit on `development` with the exact message `publish-pages: approve <parent-source-sha>`. The workflow verifies that the SHA is the approval commit's parent and that the approval commit changes no files. Ordinary pushes, `master`, and pull requests never publish.
 - **Not yet implemented:** external executor discovery/loading, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
 - **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
 
-The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build or artifact assembly is not a Pages deployment. Publication is a separate, explicitly authorized manual workflow action; after it reports success, the public route and browser experience still require independent checks.
+The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build or artifact assembly is not a Pages deployment. Publication is a separate, explicitly authorized approval commit; the workflow rebuilds and verifies the unchanged approved source tree before deploying. After publication reports success, the public route and browser experience still require independent checks.
 
 ## Pages direction — The Console Flight Deck
 
@@ -133,7 +133,21 @@ The Pages experience is authored as a terminal instrument rather than a generic 
 
 Any browser-side terminal interaction is labelled as a deterministic teaching model unless it is actually connected to a running .NET host. The Pages destination follows the [StoryBuilder Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md), including skip/replay, accessibility, and a silent path.
 
-Pages authoring, artifact assembly, and publication are separate stages. Publication requires a manual `workflow_dispatch` from `development` with `publish_pages=true`, after the same run has passed build and deterministic verification. `master`, push events, pull requests, and default manual runs cannot publish.
+Pages authoring, artifact assembly, and publication are separate stages. Publication requires a human-authored empty commit on `development` whose message is exactly `publish-pages: approve <parent-source-sha>`. The workflow verifies the parent SHA and empty diff, then rebuilds, verifies, assembles, and publishes that exact tree. Normal pushes, `master`, and pull requests cannot publish.
+
+## Explicit Pages publication
+
+After reviewing a green `development` revision, publish it with a separate empty approval commit. From a clean checkout:
+
+~~~bash
+git switch development
+git pull --ff-only origin development
+source_sha="$(git rev-parse HEAD)"
+git commit --allow-empty -m "publish-pages: approve $source_sha"
+git push origin development
+~~~
+
+The approval commit must have no file changes and its message must name its exact parent SHA. CI rebuilds and verifies that same tree, assembles the Pages artifact, and only then deploys it. If the message or empty-commit check fails, publication is blocked. This gate is intentionally independent of ordinary source pushes.
 
 ## Branch policy
 
