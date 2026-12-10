@@ -54,7 +54,7 @@ jobs:
           path: site
 
   publication-approval:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/development' && startsWith(github.event.head_commit.message, 'publish-pages: approve ')
+    if: "${{ github.event_name == 'push' && github.ref == 'refs/heads/development' && startsWith(github.event.head_commit.message, 'publish-pages: approve ') }}"
     runs-on: ubuntu-24.04
     steps:
       - name: Check out approved source
