@@ -126,7 +126,7 @@ internal static class Program
             var disposalTranscript = new StringWriter();
             var disposalErrors = new StringWriter();
             var disposalExit = new ConsoleHost().Run(
-                new StringReader("quit\\n"),
+                new StringReader("quit\n"),
                 disposalTranscript,
                 disposalErrors,
                 new DisposalFailureExecutor(),
