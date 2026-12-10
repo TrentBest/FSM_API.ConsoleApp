@@ -122,6 +122,22 @@ internal static class Program
             Console.WriteLine("PASS  injected host streams handled unknown input and status");
             Console.WriteLine("PASS  explicit quit disposed the executor");
             Console.WriteLine("PASS  EOF disposed the executor");
+
+            var disposalTranscript = new StringWriter();
+            var disposalErrors = new StringWriter();
+            var disposalExit = new ConsoleHost().Run(
+                new StringReader("quit\\n"),
+                disposalTranscript,
+                disposalErrors,
+                new DisposalFailureExecutor(),
+                options with { ShowBanner = false, Prompt = "dispose> " });
+
+            if (disposalExit != 1 ||
+                !disposalErrors.ToString().Contains("EXECUTOR DISPOSAL ERROR", StringComparison.Ordinal) ||
+                !disposalTranscript.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("Executor disposal failure was not reported while preserving session closure.");
+
+            Console.WriteLine("PASS  executor disposal failures are reported without skipping session closure");
             Console.WriteLine("VERIFIED  configurable console host and FSM_API 1.0.13 operator-light executor");
             return 0;
         }
@@ -130,5 +146,15 @@ internal static class Program
             Console.Error.WriteLine($"FAIL  {exception.Message}");
             return 1;
         }
+    }
+
+    private sealed class DisposalFailureExecutor : IConsoleExecutor
+    {
+        public string Name => "disposal-failure-check";
+        public string CurrentState => "Ready";
+        public void Start(TextWriter output) { }
+        public void WriteHelp(TextWriter output) { }
+        public CommandResult Execute(string command, TextWriter output) => CommandResult.Continue;
+        public void Dispose() => throw new InvalidOperationException("intentional verification fault");
     }
 }
