@@ -260,5 +260,45 @@
     generateExecutor();
   }
 
+  async function loadDownloadManifest() {
+    const statusElement = document.getElementById('download-status');
+    if (!statusElement) return;
+    try {
+      const response = await fetch('downloads/manifest.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Download manifest is not published yet.');
+      const manifest = await response.json();
+      if (manifest.schema !== 'consoleapp.download-manifest.v1' || !Array.isArray(manifest.packages))
+        throw new Error('Download manifest has an unsupported format.');
+
+      const expected = ['win-x64', 'linux-x64', 'osx-arm64'];
+      for (const rid of expected) {
+        const item = manifest.packages.find(entry => entry.rid === rid);
+        if (!item || !Number.isSafeInteger(item.sizeBytes) || item.sizeBytes <= 0 ||
+            !/^[a-f0-9]{64}$/i.test(item.sha256) || item.filename !== 'ConsoleApp-' + rid + '.zip')
+          throw new Error('Package metadata is incomplete for ' + rid + '.');
+
+        const link = document.querySelector('[data-download-rid="' + rid + '"]');
+        const size = document.getElementById('size-' + rid);
+        const checksum = document.getElementById('sha-' + rid);
+        if (!link || !size || !checksum) continue;
+        link.href = 'downloads/' + item.filename;
+        link.download = item.filename;
+        link.textContent = 'DOWNLOAD ' + rid.toUpperCase() + ' ↗';
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+        size.textContent = new Intl.NumberFormat('en-US').format(item.sizeBytes) + ' bytes (' +
+          (item.sizeBytes / 1024 / 1024).toFixed(1) + ' MiB)';
+        checksum.textContent = item.sha256;
+      }
+      statusElement.textContent = 'Package metadata loaded from source revision ' +
+        String(manifest.sourceRevision || 'unknown').slice(0, 12) +
+        '. Archive sizes and SHA-256 values are generated during the CI packaging step.';
+    } catch (error) {
+      statusElement.textContent = 'Downloads are not available in this published experience yet. ' +
+        'The package links remain disabled until the reviewed artifact includes all platform archives and their metadata.';
+    }
+  }
+  loadDownloadManifest();
+
   status();
 })();
