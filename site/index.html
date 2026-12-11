@@ -16,7 +16,7 @@
     <a class="brand" href="https://github.com/TrentBest/FSM_API.ConsoleApp" aria-label="ConsoleApp repository">
       <span class="brand-mark">⌘</span><span>THE SINGULARITY WORKSHOP</span>
     </a>
-    <div class="topbar-right"><span class="live-dot"></span><span>CONSOLE SYSTEMS / 01</span><button class="replay-opening" id="replay-opening" type="button">REPLAY OPENING ↺</button><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">SOURCE ↗</a></div>
+    <div class="topbar-right"><span class="live-dot"></span><span>CONSOLE SYSTEMS / 01</span><button class="replay-opening" id="replay-opening" type="button">REPLAY OPENING ↺</button><a href="#downloads">DOWNLOAD ↘</a><a href="https://github.com/TrentBest/FSM_API.ConsoleApp">SOURCE ↗</a></div>
   </header>
 
   <section class="cinematic" id="cinematic" hidden role="dialog" aria-modal="true" aria-labelledby="cinematic-title">
@@ -42,7 +42,7 @@
         <p class="overline">THE WORKSHOP PRESENTS</p>
         <h1 id="arrival-title">CONSOLE<br><em>FLIGHT DECK</em></h1>
         <p class="lead">A direct line between an operator, an application, and the finite-state behavior that connects them.</p>
-        <div class="arrival-actions"><button class="primary" id="explore">INITIALIZE FLIGHT DECK <span>↗</span></button><a class="text-link" href="#mission">READ THE MISSION ↓</a></div>
+        <div class="arrival-actions"><button class="primary" id="explore">INITIALIZE FLIGHT DECK <span>↗</span></button><a class="text-link" href="#downloads">DOWNLOAD CONSOLEAPP ↓</a></div>
         <p class="micro">NO ENGINE. NO WEB FRAMEWORK. JUST THE TERMINAL AS THE INTERFACE.</p>
       </div>
       <div class="instrument" aria-label="Decorative flight deck instrumentation">
@@ -124,8 +124,50 @@
       </div>
     </section>
 
+
+    <section class="downloads section" id="downloads">
+      <div class="section-index">05 / TAKE THE STATION</div>
+      <div class="downloads-heading">
+        <div><p class="eyebrow">REAL APPLICATION · SELF-CONTAINED PACKAGES</p><h2>Take it <em>offline.</em></h2></div>
+        <p>Download the actual .NET console application. These platform packages are built from this repository's verified source during Pages artifact assembly—not from the browser teaching model.</p>
+      </div>
+      <div class="download-grid">
+        <article class="download-card">
+          <span class="download-platform">WINDOWS / X64</span><h3>Windows</h3><p>Self-contained single-file host for 64-bit Windows.</p>
+          <a class="download-link" data-download-rid="win-x64" aria-disabled="true" tabindex="-1">PACKAGE NOT YET PUBLISHED</a>
+          <dl><div><dt>ARCHIVE SIZE</dt><dd id="size-win-x64">Awaiting package</dd></div><div><dt>SHA-256</dt><dd><code id="sha-win-x64">—</code></dd></div></dl>
+        </article>
+        <article class="download-card">
+          <span class="download-platform">LINUX / X64</span><h3>Linux</h3><p>Self-contained single-file host for 64-bit Linux.</p>
+          <a class="download-link" data-download-rid="linux-x64" aria-disabled="true" tabindex="-1">PACKAGE NOT YET PUBLISHED</a>
+          <dl><div><dt>ARCHIVE SIZE</dt><dd id="size-linux-x64">Awaiting package</dd></div><div><dt>SHA-256</dt><dd><code id="sha-linux-x64">—</code></dd></div></dl>
+        </article>
+        <article class="download-card">
+          <span class="download-platform">MACOS / ARM64</span><h3>macOS</h3><p>Self-contained single-file host for Apple Silicon.</p>
+          <a class="download-link" data-download-rid="osx-arm64" aria-disabled="true" tabindex="-1">PACKAGE NOT YET PUBLISHED</a>
+          <dl><div><dt>ARCHIVE SIZE</dt><dd id="size-osx-arm64">Awaiting package</dd></div><div><dt>SHA-256</dt><dd><code id="sha-osx-arm64">—</code></dd></div></dl>
+        </article>
+      </div>
+      <p class="download-status" id="download-status" role="status" aria-live="polite">Download packages become available when a reviewed Pages artifact is published. No package is linked until its archive, size, and checksum are present.</p>
+      <div class="download-details">
+        <div><p class="eyebrow">FIRST RUN</p><h3>Unpack. Open a terminal. Run.</h3>
+          <pre><code>ConsoleApp --help
+ConsoleApp --list-executors
+ConsoleApp --demo
+ConsoleApp --verify</code></pre>
+          <p>On Windows, run <code>ConsoleApp.exe</code>. On Linux and macOS, run <code>./ConsoleApp</code>. The packages are self-contained and do not require a separately installed .NET runtime.</p>
+          <a class="text-link" href="https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/README.md">FULL INSTALL & OPERATOR GUIDE ↗</a>
+        </div>
+        <div class="performance-panel"><p class="eyebrow">PERFORMANCE / MEASURE WHAT MATTERS</p><h3>No invented benchmark numbers.</h3>
+          <p>The current CI proves build correctness and deterministic host behavior; it is not a throughput benchmark. We are not publishing latency, command-rate, memory, or startup claims until a repeatable harness records the machine, runtime, source revision, warm-up, sample count, and raw results.</p>
+          <ul><li>Cold and warm process startup</li><li>Command dispatch cost and sustained command rate</li><li>FSM transition / processing-group tick cost</li><li>Idle and active working-set memory</li><li>Self-contained archive and extracted footprint</li></ul>
+          <span class="measurement-status">BENCHMARK BASELINE: NOT YET ESTABLISHED</span>
+        </div>
+      </div>
+    </section>
+
     <section class="proof section" id="proof">
-      <div class="section-index">05 / SOURCE & EVIDENCE</div>
+      <div class="section-index">06 / SOURCE & EVIDENCE</div>
       <div class="proof-grid">
         <div><p class="eyebrow">REAL CODE. TRACEABLE CLAIMS.</p><h2>Beyond the <em>display.</em></h2><p class="proof-copy">The actual host is a .NET 10 console application consuming the published FSM_API 1.0.13 package. Explore the implementation and inspect the exact workflow evidence before treating behavior as verified.</p></div>
         <div class="evidence-list">
