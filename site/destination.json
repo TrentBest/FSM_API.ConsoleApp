@@ -1,8 +1,8 @@
 {
   "destinationId": "fsm-api-consoleapp-flight-deck",
   "repository": "TrentBest/FSM_API.ConsoleApp",
-  "sourceRevision": "619dd887eb0fbb8ca93d056281c3af2c4b283c92",
-  "purpose": "A configurable terminal host that selects registered domain-specific executors while keeping terminal lifecycle separate from executor logic and FSM runtime ownership.",
+  "sourceRevision": "422fda4bb69167d2e1592d946283d73c3c9352d7",
+  "purpose": "A configurable terminal host for registered domain-specific executors, delivered as a downloadable self-contained .NET application and demonstrated through a clearly separate browser teaching instrument.",
   "ownership": {
     "owns": [
       "console startup and shutdown",
@@ -97,6 +97,21 @@
       "claim": "The host reports executor-disposal failures while preserving the session-closed marker.",
       "classification": "implemented",
       "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/src/ConsoleApp/ConsoleHost.cs"
+    },
+    {
+      "claim": "CI publishes self-contained application packages for Windows x64, Linux x64, and macOS ARM64, validates the ZIP archives, and generates exact byte-size and SHA-256 metadata.",
+      "classification": "implemented; exact package evidence requires the matching CI run",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/scripts/package-consoleapp.sh"
+    },
+    {
+      "claim": "The Flight Deck enables download links only after loading and validating the generated package manifest.",
+      "classification": "implemented",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/site/flight-deck.js"
+    },
+    {
+      "claim": "Performance figures are not yet established; deterministic CI verification is not a benchmark.",
+      "classification": "explicit limitation",
+      "url": "https://github.com/TrentBest/FSM_API.ConsoleApp/blob/development/docs/VERIFICATION.md"
     }
   ],
   "interactionMode": "terminal/cockpit",
@@ -135,6 +150,10 @@
     {
       "destination": "https://github.com/TrentBest/StoryBuilder",
       "purpose": "Workshop narrative and atlas coordination"
+    },
+    {
+      "destination": "https://github.com/TrentBest/StoryBuilder/issues/26",
+      "purpose": "Canonical destination registration and shared visitor-journey coordination for the ConsoleApp Operator Station."
     }
   ],
   "publication": {
@@ -146,5 +165,29 @@
     "requiresEmptyCommit": true,
     "automaticOnPush": false,
     "notes": "The approval commit changes no files. CI rebuilds and verifies its unchanged parent tree before publication. Ordinary pushes, master, and pull requests do not deploy."
+  },
+  "downloads": {
+    "status": "packages are generated during CI Pages artifact assembly; public availability requires the existing explicit Pages approval",
+    "packagingScript": "scripts/package-consoleapp.sh",
+    "manifest": "downloads/manifest.json",
+    "targets": [
+      "win-x64",
+      "linux-x64",
+      "osx-arm64"
+    ],
+    "format": "self-contained .NET 10 single-file application inside ZIP archives",
+    "integrity": "CI-generated SHA-256 per archive",
+    "size": "exact compressed archive byte counts in the generated manifest"
+  },
+  "performance": {
+    "status": "not yet benchmarked",
+    "policy": "No throughput, latency, startup, or memory claims until a repeatable harness records environment, runtime, exact source revision, warm-up, sample count, and raw measurements.",
+    "plannedMeasurements": [
+      "cold and warm process startup",
+      "command dispatch cost and sustained command rate",
+      "FSM processing-group transition cost",
+      "idle and active working-set memory",
+      "archive and extracted package size"
+    ]
   }
 }
