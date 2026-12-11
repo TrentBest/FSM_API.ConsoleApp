@@ -14,6 +14,10 @@
 
 ## Purpose
 
+ConsoleApp is useful when an application needs a small, dependable operator-facing host without embedding terminal handling in every domain component. The host owns the session; a registered executor owns its own commands and behavior; FSM_API owns finite-state behavior. This keeps application composition testable and the terminal replaceable.
+
+It is not a workflow scheduler, a background service supervisor, or a dynamic plugin platform. Use FSM_Execution for general workflow lifecycle and sequencing rather than stretching this console host into that domain.
+
 ## Architecture and verification
 
 The implementation boundaries, executor lifecycle, explicit non-goals, and Pages/runtime distinction are documented in [Architecture](docs/ARCHITECTURE.md). The deterministic verification surface, exact-revision evidence rules, and manual publication gate are documented in [Verification](docs/VERIFICATION.md).
@@ -50,6 +54,7 @@ This separation is intentional. New executors should implement their own domain 
 - `IConsoleExecutor.cs` — host/executor boundary.
 - `ConsoleExecutorCatalog.cs` — stable executor IDs and construction registrations.
 - `OperatorLightExecutor.cs` — the FSM_API-backed domain example.
+- `scripts/package-consoleapp.sh` — creates self-contained Windows x64, Linux x64, and macOS ARM64 archives and a size/SHA-256 manifest for the Pages artifact.
 
 ## Dependency and API version boundary
 
@@ -114,14 +119,39 @@ dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --help
 
 The current executor uses the published API's processing-group update entry point. For each operator command, it ticks the group once to evaluate/select the transition and again to enter the destination state and run its `OnEnter` action. This reflects the published 1.0.13 lifecycle: transition selection marks the destination as not yet entered, and the next processing-group tick runs that entry action. The host does not create a background scheduler or make claims about wall-clock timing.
 
+## Downloadable application packages
+
+The Pages artifact packaging step publishes self-contained .NET 10 single-file archives for Windows x64, Linux x64, and macOS ARM64. Each archive includes a small `README.txt` with launch instructions. A CI-generated manifest records the exact archive byte size and SHA-256 digest; the Flight Deck reads that manifest before enabling its download links.
+
+These archives are generated during CI artifact assembly. They become publicly downloadable only after the reviewed Pages artifact is explicitly published through the existing approval gate. No download URL or package size is claimed before that happens. The packages do not install a system-wide runtime or modify the machine.
+
+For a source checkout, the SDK-based commands above remain the direct path. For an already published package, unpack the matching archive and run:
+
+~~~bash
+./ConsoleApp --help
+./ConsoleApp --list-executors
+./ConsoleApp --demo
+./ConsoleApp --verify
+~~~
+
+On Windows, use `ConsoleApp.exe` instead of `./ConsoleApp`.
+
+## Performance and measurement
+
+The current automated checks establish build correctness and deterministic behavior; they do not establish throughput or latency. No command-rate, startup-time, memory, or FSM tick performance claim is published yet.
+
+A meaningful baseline will report the machine and OS, .NET runtime, exact source revision, warm-up and sample counts, and raw measurements for cold/warm startup, command dispatch, processing-group transitions, idle/active working set, and package/extracted size. Archive sizes are generated as part of the package build; performance measurements remain a separate, not-yet-established evidence track.
+
 ## Evidence and status
 
 - **Implemented in source:** configurable host options, injected terminal streams, a registered executor catalog with fail-closed ID selection, the operator-light executor, deterministic demo, and verification mode.
 - **Build/test status:** reported by the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml); inspect the run for the exact commit before treating it as verified.
-- **Implemented in source:** a static Console Flight Deck Pages experience with a five-beat skippable/replayable opening, responsive terminal instrument, clearly labelled browser-side teaching model, and an interactive executor-scaffold generator that copies a C# starter plus catalog registration. The generator does not execute code or install plugins.
+- **Implemented in source:** a static Console Flight Deck with a five-beat opening, browser teaching model, executor scaffold generator, platform download cards, and explicit performance-evidence status.
+- **CI packaging:** the Pages artifact job creates self-contained Windows x64, Linux x64, and macOS ARM64 archives plus a manifest containing exact byte sizes and SHA-256 digests. This does not itself make the packages public; the same human approval gate controls Pages publication.
 - **Publication gate:** CI assembles the `site/` artifact only after build and deterministic verification succeed. Publishing requires a separate, human-authored empty commit on `development` with the exact message `publish-pages: approve <parent-source-sha>`. The workflow verifies that the SHA is the approval commit's parent and that the approval commit changes no files. Ordinary pushes, `master`, and pull requests never publish.
 - **Not yet implemented:** external executor discovery/loading, configuration files, long-running process supervision, cancellation policies, persistent sessions, scheduling, and integration with FSM_Execution.
-- **Not claimed:** a production terminal platform, a general plugin system, a benchmark, or a hosted multi-user runtime.
+- **Not yet established:** measured performance baselines or public download availability; package publication awaits the explicit Pages approval and live-route verification.
+- **Not claimed:** a production terminal platform, a general plugin system, benchmark results, or a hosted multi-user runtime.
 
 The Pages source lives in `site/`. The browser terminal is illustrative and does not connect to the .NET host. A successful source build or artifact assembly is not a Pages deployment. Publication is a separate, explicitly authorized approval commit; the workflow rebuilds and verifies the unchanged approved source tree before deploying. After publication reports success, the public route and browser experience still require independent checks.
 
@@ -132,6 +162,7 @@ The Pages experience is authored as a terminal instrument rather than a generic 
 - **Arrival:** a five-beat, silent console boot sequence with immediate Skip / Explore, pause/resume, replay, Escape-to-exit, and a reduced-motion continuation path.
 - **Mission briefing:** show the configurable host/executor boundary and distinguish ConsoleApp, FSM_API, and FSM_Execution.
 - **Demonstration:** explore the deterministic browser-side teaching model, then inspect the executable .NET source, package version, and exact-revision workflow evidence.
+- **Take the station:** download self-contained platform packages with generated size and SHA-256 metadata; inspect first-run instructions and the explicit current performance-measurement status.
 - **Exploration and creation:** let visitors inspect commands, state transitions, context values, and lifecycle boundaries, then generate a copyable executor class and catalog registration to adapt in their own fork.
 - **Deep systems:** link to source, tests, workflows, and conventional documentation.
 
