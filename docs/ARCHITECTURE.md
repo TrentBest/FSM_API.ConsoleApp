@@ -76,6 +76,18 @@ Not currently implemented:
 
 These are explicit exclusions, not implied capabilities of the current catalog or Pages teaching model.
 
+## Product packaging boundary
+
+The Pages artifact job invokes `scripts/package-consoleapp.sh` after the application build and deterministic verification succeed. The script publishes self-contained .NET 10 single-file packages for `win-x64`, `linux-x64`, and `osx-arm64`, includes a package-local launch guide, validates each ZIP archive, and writes `site/downloads/manifest.json` with exact archive byte sizes and SHA-256 digests.
+
+The download cards consume that generated manifest and remain disabled when it is absent or malformed. This avoids displaying guessed sizes or dead download actions. The packages are actual published .NET application outputs; they are not the browser teaching model. The packages do not install a system-wide .NET runtime.
+
+The packaging script does not create a GitHub Release or bypass publication governance. The archives become public only when the same reviewed Pages artifact is deployed through the existing exact-parent empty-commit approval gate.
+
+## Performance boundary
+
+The host is designed to keep terminal I/O, command dispatch, executor behavior, and FSM processing ownership explicit. The current deterministic verification proves behavior, not speed. No startup, throughput, latency, memory, or concurrency figures are claimed. A future baseline must identify the machine/OS, runtime, source SHA, warm-up, sample count, and raw results; package archive and extracted sizes are separate measurements.
+
 ## Pages boundary
 
 The Console Flight Deck is a static Pages experience. Its browser terminal is a deterministic teaching model, not a live connection to the .NET process. It may demonstrate the operator-light command vocabulary and state changes, but it is not runtime evidence. Source, build, deterministic verification, artifact assembly, deployment authorization, public-route observation, and browser interaction checks are separate evidence states.
