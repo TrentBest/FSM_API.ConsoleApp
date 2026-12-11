@@ -43,6 +43,7 @@ Source and documentation: https://github.com/TrentBest/FSM_API.ConsoleApp
 EOF
 
   (cd "$staging" && zip -qr "../../../$archive" .)
+  unzip -t "$archive" > /dev/null
 done
 
 node <<'NODE'
@@ -54,6 +55,7 @@ const packages = rids.map(rid => {
   const filename = `ConsoleApp-${rid}.zip`;
   const file = path.join('site', 'downloads', filename);
   const bytes = fs.readFileSync(file);
+  if (bytes.length === 0) throw new Error(`Empty package archive: ${file}`);
   return {
     rid,
     filename,
@@ -72,6 +74,8 @@ fs.writeFileSync(
     packages
   }, null, 2) + '\n'
 );
+if (packages.length !== rids.length || packages.some(item => !/^[a-f0-9]{64}$/.test(item.sha256)))
+  throw new Error('Package manifest validation failed.');
 for (const item of packages)
   process.stdout.write(`${item.filename}: ${item.sizeBytes} bytes sha256=${item.sha256}\n`);
 NODE
