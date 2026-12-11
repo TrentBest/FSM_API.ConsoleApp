@@ -42,7 +42,7 @@ It does not install a system-wide .NET runtime or modify your machine.
 Source and documentation: https://github.com/TrentBest/FSM_API.ConsoleApp
 EOF
 
-  (cd "$staging" && zip -qr "../../../../../$archive" .)
+  (cd "$staging" && zip -qr "../../../$archive" .)
 done
 
 node <<'NODE'
