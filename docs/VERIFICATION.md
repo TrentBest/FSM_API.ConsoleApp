@@ -10,8 +10,9 @@ The `ConsoleApp CI` workflow on `development` and `master` performs:
 4. Pages source checks (`node --check`, JSON parsing, and required static assets);
 5. deterministic `--verify` execution;
 6. On the Pages artifact runner, install .NET 10 and publish self-contained single-file outputs for `win-x64`, `linux-x64`, and `osx-arm64`;
-7. ZIP validation and generation of `site/downloads/manifest.json`, including exact archive byte sizes and SHA-256 digests;
-8. Pages artifact assembly after packaging succeeds.
+7. For the Linux x64 published binary, execute the packaged `--help`, `--verify`, and `--demo` commands as smoke checks;
+8. ZIP validation and generation of `site/downloads/manifest.json`, including exact archive byte sizes and SHA-256 digests;
+9. Pages artifact assembly after packaging succeeds.
 
 The verification mode exercises:
 - command-line configuration parsing;
@@ -26,7 +27,7 @@ The verification mode exercises:
 
 The verification mode is an executable application check, not a separate unit-test project. It uses deterministic input and output streams and does not claim timing, throughput, concurrency, or production-host performance.
 
-The package script is a separate CI packaging check. It publishes all three target RIDs, validates each ZIP archive with `unzip -t`, and fails if an archive is empty or the generated manifest is incomplete. The manifest's sizes describe the compressed download archives, not the extracted footprint or resident memory. The SHA-256 values are generated from the exact archive bytes.
+The package script publishes all three target RIDs, runs the actual Linux x64 single-file output through its help, deterministic verification, and demo modes, validates each ZIP archive with `unzip -t`, and fails if an archive is empty or the generated manifest is incomplete. Windows x64 and macOS ARM64 are cross-published and archive-validated on the Linux runner; their native executables are not run there. The manifest's sizes describe the compressed download archives, not the extracted footprint or resident memory. The SHA-256 values are generated from the exact archive bytes.
 
 No performance baseline is currently established. Startup, dispatch, transition, and memory measurements must be reported separately with environment and exact-revision provenance.
 
