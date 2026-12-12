@@ -121,7 +121,7 @@ The current executor uses the published API's processing-group update entry poin
 
 ## Downloadable application packages
 
-The Pages artifact packaging step publishes self-contained .NET 10 single-file archives for Windows x64, Linux x64, and macOS ARM64. Each archive includes a small `README.txt` with launch instructions. A CI-generated manifest records the exact archive byte size and SHA-256 digest; the Flight Deck reads that manifest before enabling its download links.
+The Pages artifact packaging step publishes self-contained .NET 10 single-file archives for Windows x64, Linux x64, and macOS ARM64. Each archive includes a small `README.txt` with launch instructions. CI executes the packaged Linux x64 binary through `--help`, `--verify`, and `--demo`, then validates all three ZIP archives. Windows x64 and macOS ARM64 are cross-published and archive-validated on the Linux runner; native execution on those platforms is not claimed. A CI-generated manifest records the exact archive byte size and SHA-256 digest; the Flight Deck reads that manifest before enabling its download links.
 
 These archives are generated during CI artifact assembly. They become publicly downloadable only after the reviewed Pages artifact is explicitly published through the existing approval gate. No download URL or package size is claimed before that happens. The packages do not install a system-wide runtime or modify the machine.
 
