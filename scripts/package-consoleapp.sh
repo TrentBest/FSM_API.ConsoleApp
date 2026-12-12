@@ -42,6 +42,17 @@ It does not install a system-wide .NET runtime or modify your machine.
 Source and documentation: https://github.com/TrentBest/FSM_API.ConsoleApp
 EOF
 
+  if [[ "$rid" == "linux-x64" ]]; then
+    chmod +x "$staging/ConsoleApp"
+    help_output="$("$staging/ConsoleApp" --help)"
+    verify_output="$("$staging/ConsoleApp" --verify)"
+    demo_output="$("$staging/ConsoleApp" --demo)"
+    grep -Fq "Usage: ConsoleApp" <<< "$help_output"
+    grep -Fq "VERIFIED  configurable console host" <<< "$verify_output"
+    grep -Fq "SESSION CLOSED" <<< "$demo_output"
+    printf '%s\n' "PASS  packaged linux-x64 --help" "PASS  packaged linux-x64 --verify" "PASS  packaged linux-x64 --demo"
+  fi
+
   (cd "$staging" && zip -qr "../../../$archive" .)
   unzip -t "$archive" > /dev/null
 done
