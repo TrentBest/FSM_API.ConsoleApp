@@ -78,7 +78,7 @@ These are explicit exclusions, not implied capabilities of the current catalog o
 
 ## Product packaging boundary
 
-The Pages artifact job invokes `scripts/package-consoleapp.sh` after the application build and deterministic verification succeed. The script publishes self-contained .NET 10 single-file packages for `win-x64`, `linux-x64`, and `osx-arm64`, includes a package-local launch guide, validates each ZIP archive, and writes `site/downloads/manifest.json` with exact archive byte sizes and SHA-256 digests.
+The Pages artifact job invokes `scripts/package-consoleapp.sh` after the application build and deterministic verification succeed. The script publishes self-contained .NET 10 single-file packages for `win-x64`, `linux-x64`, and `osx-arm64`, includes a package-local launch guide, executes the packaged Linux x64 binary through `--help`, `--verify`, and `--demo`, validates each ZIP archive, and writes `site/downloads/manifest.json` with exact archive byte sizes and SHA-256 digests. Windows x64 and macOS ARM64 are cross-published and archive-validated on the Linux runner; native execution for those targets requires their respective platforms.
 
 The download cards consume that generated manifest and remain disabled when it is absent or malformed. This avoids displaying guessed sizes or dead download actions. The packages are actual published .NET application outputs; they are not the browser teaching model. The packages do not install a system-wide .NET runtime.
 
