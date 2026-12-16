@@ -35,7 +35,7 @@ No performance baseline is currently established. Startup, dispatch, transition,
 
 A successful run supports claims only for its own head SHA. Inspect the [ConsoleApp CI workflow](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/workflows/dotnet.yml) and confirm that the run's head SHA matches the source revision under review.
 
-The latest previously observed green run before the product-download packaging work was [run 48480719514](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/runs/48480719514), at `570c4e70adfc07d1d332c508e9888117a1b6070d`. Its Release restore/build, Pages validation, deterministic verification, and static artifact assembly passed. Its publication-approval and deploy jobs were skipped. It does not verify the later package-pipeline or download-station changes.
+The exact-revision package-pipeline proof is [ConsoleApp CI run 48681255039](https://github.com/TrentBest/FSM_API.ConsoleApp/actions/runs/48681255039), at `caaeae164561555eefb4785086c4dee9dcdac3d8`. Its restore, Release build, Pages source validation, deterministic host verification, self-contained package generation, and Pages artifact assembly all passed. The packaged Linux x64 executable passed `--help`, `--verify`, and `--demo`; all three ZIP archives were validated and the manifest was generated with exact sizes and SHA-256 values. Publication approval and deployment were skipped. This run proves artifact assembly, not public availability or browser-route behavior.
 
 ## Publication gate
 
