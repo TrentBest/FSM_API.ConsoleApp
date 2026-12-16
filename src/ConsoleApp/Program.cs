@@ -123,6 +123,55 @@ internal static class Program
             Console.WriteLine("PASS  explicit quit disposed the executor");
             Console.WriteLine("PASS  EOF disposed the executor");
 
+            var startupFailureExecutor = new LifecycleProbeExecutor(failOnStart: true);
+            var startupFailureOutput = new StringWriter();
+            var startupFailureErrors = new StringWriter();
+            var startupFailureExit = new ConsoleHost().Run(
+                new StringReader(string.Empty),
+                startupFailureOutput,
+                startupFailureErrors,
+                startupFailureExecutor,
+                options with { ShowBanner = false, Prompt = "startup-failure> " });
+
+            if (startupFailureExit != 1 || startupFailureExecutor.DisposeCount != 1 ||
+                !startupFailureErrors.ToString().Contains("HOST ERROR", StringComparison.Ordinal) ||
+                !startupFailureOutput.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("A startup failure did not report the error and dispose the executor exactly once.");
+
+            Console.WriteLine("PASS  startup failures are reported and the executor is disposed exactly once");
+
+            var commandFailureExecutor = new LifecycleProbeExecutor(failOnExecute: true);
+            var commandFailureOutput = new StringWriter();
+            var commandFailureErrors = new StringWriter();
+            var commandFailureExit = new ConsoleHost().Run(
+                new StringReader("explode\\n"),
+                commandFailureOutput,
+                commandFailureErrors,
+                commandFailureExecutor,
+                options with { ShowBanner = false, Prompt = "command-failure> " });
+
+            if (commandFailureExit != 1 || commandFailureExecutor.DisposeCount != 1 ||
+                !commandFailureErrors.ToString().Contains("HOST ERROR", StringComparison.Ordinal) ||
+                !commandFailureOutput.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("A command failure did not report the error and dispose the executor exactly once.");
+
+            Console.WriteLine("PASS  command failures are reported and the executor is disposed exactly once");
+
+            var executorExit = new LifecycleProbeExecutor(commandResult: CommandResult.Exit);
+            var executorExitOutput = new StringWriter();
+            var executorExitCode = new ConsoleHost().Run(
+                new StringReader("finish\\n"),
+                executorExitOutput,
+                TextWriter.Null,
+                executorExit,
+                options with { ShowBanner = false, Prompt = "executor-exit> " });
+
+            if (executorExitCode != 0 || executorExit.DisposeCount != 1 ||
+                !executorExitOutput.ToString().Contains("SESSION CLOSED", StringComparison.Ordinal))
+                throw new InvalidOperationException("An executor-requested exit did not close and dispose the session exactly once.");
+
+            Console.WriteLine("PASS  executor-requested exit closes and disposes the session exactly once");
+
             var disposalTranscript = new StringWriter();
             var disposalErrors = new StringWriter();
             var disposalExit = new ConsoleHost().Run(
@@ -146,6 +195,33 @@ internal static class Program
             Console.Error.WriteLine($"FAIL  {exception.Message}");
             return 1;
         }
+    }
+
+    private sealed class LifecycleProbeExecutor(
+        bool failOnStart = false,
+        bool failOnExecute = false,
+        CommandResult commandResult = CommandResult.Continue) : IConsoleExecutor
+    {
+        public string Name => "lifecycle-probe";
+        public string CurrentState => "Ready";
+        public int DisposeCount { get; private set; }
+
+        public void Start(TextWriter output)
+        {
+            if (failOnStart)
+                throw new InvalidOperationException("intentional startup fault");
+        }
+
+        public void WriteHelp(TextWriter output) { }
+
+        public CommandResult Execute(string command, TextWriter output)
+        {
+            if (failOnExecute)
+                throw new InvalidOperationException("intentional command fault");
+            return commandResult;
+        }
+
+        public void Dispose() => DisposeCount++;
     }
 
     private sealed class DisposalFailureExecutor : IConsoleExecutor
