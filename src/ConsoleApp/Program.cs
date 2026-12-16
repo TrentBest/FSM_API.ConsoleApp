@@ -144,7 +144,7 @@ internal static class Program
             var commandFailureOutput = new StringWriter();
             var commandFailureErrors = new StringWriter();
             var commandFailureExit = new ConsoleHost().Run(
-                new StringReader("explode\\n"),
+                new StringReader("explode" + Environment.NewLine),
                 commandFailureOutput,
                 commandFailureErrors,
                 commandFailureExecutor,
@@ -160,7 +160,7 @@ internal static class Program
             var executorExit = new LifecycleProbeExecutor(commandResult: CommandResult.Exit);
             var executorExitOutput = new StringWriter();
             var executorExitCode = new ConsoleHost().Run(
-                new StringReader("finish\\n"),
+                new StringReader("finish" + Environment.NewLine),
                 executorExitOutput,
                 TextWriter.Null,
                 executorExit,
