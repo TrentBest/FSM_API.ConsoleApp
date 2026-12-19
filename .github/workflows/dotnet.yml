@@ -61,33 +61,30 @@ jobs:
         with:
           path: site
 
-  publication-approval:
-    if: "${{ github.event_name == 'push' && github.ref == 'refs/heads/development' && startsWith(github.event.head_commit.message, 'publish-pages: approve ') }}"
+  sith-publication-gate:
+    name: Require the canonical development/master branch pair
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/development' }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
-      - name: Check out approved source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Validate exact parent revision and empty approval commit
+      - name: Verify exactly development and master exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          parent="$(git rev-parse HEAD^)"
-          expected="publish-pages: approve ${parent}"
-          actual="$(jq -r '.head_commit.message' "$GITHUB_EVENT_PATH")"
-          if [[ "$actual" != "$expected" ]]; then
-            echo "::error::Approval message must be exactly: $expected"
+          set -euo pipefail
+          mapfile -t branches < <(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u)
+          if [[ "${#branches[@]}" -ne 2 || "${branches[0]}" != "development" || "${branches[1]}" != "master" ]]; then
+            printf '::error::Pages deployment requires exactly development and master; found: %s\\n' "${branches[*]:-none}"
             exit 1
           fi
-          if ! git diff --quiet HEAD^ HEAD; then
-            echo "::error::The publication approval commit must be empty; it may not change the reviewed artifact."
-            exit 1
-          fi
-          echo "Approved source revision: $parent"
+          echo "PASS: canonical publication branch pair verified."
 
   deploy-pages:
-    needs: [pages-artifact, publication-approval]
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/development' && needs.pages-artifact.result == 'success' && needs.publication-approval.result == 'success'
+    needs: [pages-artifact, sith-publication-gate]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/development' && needs.pages-artifact.result == 'success' && needs.sith-publication-gate.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       pages: write

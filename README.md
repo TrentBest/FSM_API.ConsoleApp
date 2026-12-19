@@ -20,7 +20,7 @@ It is not a workflow scheduler, a background service supervisor, or a dynamic pl
 
 ## Architecture and verification
 
-The implementation boundaries, executor lifecycle, explicit non-goals, and Pages/runtime distinction are documented in [Architecture](docs/ARCHITECTURE.md). The deterministic verification surface, exact-revision evidence rules, and manual publication gate are documented in [Verification](docs/VERIFICATION.md).
+The implementation boundaries, executor lifecycle, explicit non-goals, and Pages/runtime distinction are documented in [Architecture](docs/ARCHITECTURE.md). The deterministic verification surface and exact-revision evidence rules are documented in [Verification](docs/VERIFICATION.md). Pages now deploys automatically from `development` only after the exact-revision host verification and canonical two-branch gate pass; pull requests and `master` do not deploy.
 
 ConsoleApp is the Workshop's console-native execution host. It provides a reusable terminal boundary for configuring, starting, interacting with, and disposing domain-specific executors. A console application should be a dependable workhorse: configurable at launch, testable without owning the process-wide terminal, and able to host different executors without absorbing their domain logic.
 
