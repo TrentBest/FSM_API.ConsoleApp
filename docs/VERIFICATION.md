@@ -39,13 +39,7 @@ The exact-revision package-pipeline proof is [ConsoleApp CI run 48681255039](htt
 
 ## Publication gate
 
-The workflow assembles the Pages artifact only after build and deterministic verification pass. Deployment is separate and requires a human-authored empty commit on `development` with the exact message:
-
-```text
-publish-pages: approve <parent-source-sha>
-```
-
-The approval job checks that the message names the exact parent SHA and that the approval commit has no file changes. The workflow then deploys the artifact built from the unchanged tree. Ordinary pushes, pull requests, and `master` do not publish.
+Every push to `development` assembles the Pages artifact after the Release build, deterministic host verification, and cross-platform package/archive checks pass. The deployment job then verifies that the repository contains exactly the canonical `development` and `master` branches before publishing the validated artifact. Pull requests and `master` do not deploy. The old empty-approval-commit mechanism has been retired; the owner has authorized frequent validated development previews.
 
 Artifact assembly is not deployment. A successful deployment is not independent proof that the public route is reachable or that all browser interactions work. Those observations must be recorded separately.
 
