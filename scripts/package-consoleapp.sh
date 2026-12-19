@@ -12,7 +12,7 @@ for rid in "${rids[@]}"; do
   rm -rf "$staging" "$archive"
   mkdir -p "$staging"
 
-  dotnet publish "$project" \ -p:WorkshopUseRepositorySources=true
+  dotnet publish "$project" \
     --configuration Release \
     --runtime "$rid" \
     --self-contained true \
@@ -20,7 +20,8 @@ for rid in "${rids[@]}"; do
     -p:IncludeNativeLibrariesForSelfExtract=true \
     -p:DebugType=None \
     -p:DebugSymbols=false \
-    --output "$staging"
+    --output "$staging" \
+    -p:WorkshopUseRepositorySources=true
 
   cat > "$staging/README.txt" <<EOF
 The Singularity Workshop — FSM_API.ConsoleApp
@@ -36,6 +37,7 @@ Useful commands:
   --list-executors
   --demo
   --verify
+  --inspect-experience <path-to-manifest>
 
 This package contains the ConsoleApp host and its published dependencies.
 It does not install a system-wide .NET runtime or modify your machine.
