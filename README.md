@@ -205,3 +205,14 @@ This README follows the Workshop [Documentation Standard](https://github.com/Tre
   <em>If a picture is worth a thousand words, what is a living picture worth?</em><br />
   <a href="https://github.com/TrentBest">GitHub</a> · <a href="https://www.patreon.com/TheSingularityWorkshop">Support the Workshop</a>
 </p>
+
+
+## Canonical Experience manifest inspection
+
+The development/source-mode console host can validate and inspect the same canonical `TheSingularityWorkshop.Experiences.Contracts.ExperienceManifest` consumed by Workshop hosts:
+
+```powershell
+dotnet run --project src/ConsoleApp/ConsoleApp.csproj -- --inspect-experience path/to/experience-manifest.json
+```
+
+The inspector reports the stable Experience identity, immutable artifact roots (ontology + exact version + SHA-256), and semantic requirements. It is a read-only tooling surface: it does not fetch repository bytes, load executable MicroBundles, compose through FSM_COS, or claim runtime activation. The development workflow checks out Experiences.Contracts source directly; no NuGet package is published or required for this capability.

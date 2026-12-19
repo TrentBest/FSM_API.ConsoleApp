@@ -5,6 +5,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <PropertyGroup>
+    <WorkshopExperiencesRoot Condition="'$(WorkshopExperiencesRoot)' == ''">$(MSBuildThisFileDirectory)..\..\_dependencies\Experiences</WorkshopExperiencesRoot>
+    <DefineConstants Condition="'$(WorkshopUseRepositorySources)' == 'true'">$(DefineConstants);WORKSHOP_USE_REPOSITORY_SOURCES</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <ProjectReference Include="$(WorkshopExperiencesRoot)/src/Contracts/TheSingularityWorkshop.Experiences.Contracts.csproj" />
+  </ItemGroup>
+  <Target Name="ValidateWorkshopExperiencesSource" BeforeTargets="Restore;ResolveProjectReferences;PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <Error Condition="!Exists('$(WorkshopExperiencesRoot)/src/Contracts/TheSingularityWorkshop.Experiences.Contracts.csproj')" Text="Manifest inspection requires the Experiences.Contracts development source under _dependencies/Experiences." />
+  </Target>
   <ItemGroup>
     <!-- The published 1.x package exposes the legacy FSM_API facade.
          The short FsmApi facade belongs to FSM_API development and is not

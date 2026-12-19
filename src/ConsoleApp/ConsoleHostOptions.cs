@@ -1,6 +1,6 @@
 namespace ConsoleApp;
 
-internal enum RunMode { Interactive, Demo, Verify, Help, ListExecutors }
+internal enum RunMode { Interactive, Demo, Verify, Help, ListExecutors, InspectExperienceManifest }
 internal enum CommandResult { Continue, Exit, Unknown }
 
 internal sealed record ConsoleHostOptions(
@@ -8,7 +8,8 @@ internal sealed record ConsoleHostOptions(
     string ProcessingGroup = "ConsoleApp",
     string DefinitionName = "ConsoleApp.OperatorLight",
     string Prompt = "operator> ",
-    bool ShowBanner = true)
+    bool ShowBanner = true,
+    string? ExperienceManifestPath = null)
 {
     public static bool TryParse(string[] args, out ConsoleHostOptions options, out RunMode mode, out string error)
     {
@@ -23,6 +24,14 @@ internal sealed record ConsoleHostOptions(
                 case "--help" or "-h": mode = RunMode.Help; break;
                 case "--list-executors": mode = RunMode.ListExecutors; break;
                 case "--verify": mode = RunMode.Verify; break;
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+                case "--inspect-experience":
+                    if (!TryReadValue(args, ref index, out var manifestPath))
+                    { error = "--inspect-experience requires a path."; return false; }
+                    options = options with { ExperienceManifestPath = manifestPath };
+                    mode = RunMode.InspectExperienceManifest;
+                    break;
+#endif
                 case "--demo": mode = RunMode.Demo; break;
                 case "--no-banner": options = options with { ShowBanner = false }; break;
                 case "--executor":
@@ -85,6 +94,9 @@ internal sealed record ConsoleHostOptions(
         output.WriteLine("  --no-banner                Suppress the opening banner");
         output.WriteLine("  --demo                     Run a deterministic operator-light session");
         output.WriteLine("  --verify                   Verify executor and injected-stream host behavior");
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+        output.WriteLine("  --inspect-experience <path> Validate and inspect a canonical Experiences manifest (source mode)");
+#endif
         output.WriteLine("  --help                     Show this help");
     }
 }

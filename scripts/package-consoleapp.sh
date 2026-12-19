@@ -12,7 +12,7 @@ for rid in "${rids[@]}"; do
   rm -rf "$staging" "$archive"
   mkdir -p "$staging"
 
-  dotnet publish "$project" \
+  dotnet publish "$project" \ -p:WorkshopUseRepositorySources=true
     --configuration Release \
     --runtime "$rid" \
     --self-contained true \

@@ -19,16 +19,24 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Check out canonical Experiences contracts
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: _dependencies/Experiences
+          persist-credentials: false
+
       - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore src/ConsoleApp/ConsoleApp.csproj
+        run: dotnet restore src/ConsoleApp/ConsoleApp.csproj -p:WorkshopUseRepositorySources=true
 
       - name: Build
-        run: dotnet build src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-restore
+        run: dotnet build src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true
 
       - name: Validate Pages experience source
         run: |
@@ -40,6 +48,9 @@ jobs:
       - name: Run deterministic FSM_API host verification
         run: dotnet run --project src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-build -- --verify
 
+      - name: Inspect the canonical Experiences manifest
+        run: dotnet run --project src/ConsoleApp/ConsoleApp.csproj --configuration Release --no-build -- --inspect-experience _dependencies/Experiences/docs/contracts/experience-manifest.example.json
+
   pages-artifact:
     needs: build-and-verify
     if: success()
@@ -47,6 +58,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Check out canonical Experiences contracts
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: _dependencies/Experiences
+          persist-credentials: false
 
       - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4

@@ -23,6 +23,11 @@ internal static class Program
             return 0;
         }
 
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+        if (mode == RunMode.InspectExperienceManifest)
+            return ExperienceManifestInspector.Run(options.ExperienceManifestPath, Console.Out, Console.Error);
+#endif
+
         if (mode == RunMode.Verify)
             return RunVerification(options);
 
